@@ -8,6 +8,11 @@
             app:persistent="false"
             app:title="@string/interface_style" />
         <Preference
+            app:icon="@drawable/ic_next_navigation"
+            app:key="navigationSize"
+            app:persistent="false"
+            app:title="@string/next_navigation_size" />
+        <Preference
             app:icon="@drawable/ic_next_glass"
             app:key="glassTransparency"
             app:persistent="false"
@@ -228,11 +233,10 @@
 
     <PreferenceCategory app:title="@string/cag_misc">
         <moe.matsuri.nb4a.ui.UrlTestPreference
-            app:defaultValue="http://cp.cloudflare.com/"
             app:icon="@drawable/ic_baseline_cast_connected_24"
             app:key="connectionTestURL"
-            app:title="@string/connection_test_url"
-            app:useSimpleSummaryProvider="true" />
+            app:persistent="false"
+            app:title="@string/sites_title" />
         <SwitchPreference
             app:icon="@drawable/baseline_construction_24"
             app:key="enableClashAPI"

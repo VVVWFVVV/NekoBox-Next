@@ -12,6 +12,8 @@ object Key {
     const val APP_EXPERT = "isExpert"
     const val APP_THEME = "appTheme"
     const val INTERFACE_STYLE = "interfaceStyle"
+    const val NAV_WIDTH = "navigationWidthPercent"
+    const val NAV_HEIGHT = "navigationHeightDp"
     const val GLASS_TRANSPARENCY = "glassTransparency"
     const val NIGHT_THEME = "nightTheme"
     const val SERVICE_MODE = "serviceMode"
@@ -46,6 +48,8 @@ object Key {
     const val APPEND_HTTP_PROXY = "appendHttpProxy"
 
     const val CONNECTION_TEST_URL = "connectionTestURL"
+    const val CONNECTION_TEST_SITES = "connectionTestSites"
+    const val CONNECTION_TEST_CONCURRENT = "connectionTestConcurrent"
 
     const val NETWORK_CHANGE_RESET_CONNECTIONS = "networkChangeResetConnections"
     const val WAKE_RESET_CONNECTIONS = "wakeResetConnections"

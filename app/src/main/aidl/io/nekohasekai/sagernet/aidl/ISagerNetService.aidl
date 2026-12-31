@@ -9,5 +9,5 @@ interface ISagerNetService {
   void registerCallback(in ISagerNetServiceCallback cb, int id);
   oneway void unregisterCallback(in ISagerNetServiceCallback cb);
 
-  int urlTest();
+  int testSite(int index, long profileId);
 }

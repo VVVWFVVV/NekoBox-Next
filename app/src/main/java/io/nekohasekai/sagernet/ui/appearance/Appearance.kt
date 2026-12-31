@@ -11,7 +11,11 @@ enum class InterfaceStyle(val id: String) {
     }
 }
 
-data class Appearance(val style: InterfaceStyle, val transparency: Int) {
+data class Appearance(
+    val style: InterfaceStyle,
+    val transparency: Int,
+    val navigation: NavigationSize = NavigationSize()
+) {
     val modern get() = style != InterfaceStyle.CLASSIC
     val glass get() = style == InterfaceStyle.GLASS
 
@@ -21,7 +25,11 @@ data class Appearance(val style: InterfaceStyle, val transparency: Int) {
             val store = DataStore.configurationStore
             return Appearance(
                 InterfaceStyle.from(store.getString(Key.INTERFACE_STYLE)),
-                store.getInt(Key.GLASS_TRANSPARENCY, DEFAULT_TRANSPARENCY).coerceIn(0, 100)
+                store.getInt(Key.GLASS_TRANSPARENCY, DEFAULT_TRANSPARENCY).coerceIn(0, 100),
+                NavigationSize.from(
+                    store.getInt(Key.NAV_WIDTH, NavigationSize.DEFAULT_WIDTH),
+                    store.getInt(Key.NAV_HEIGHT, NavigationSize.DEFAULT_HEIGHT)
+                )
             )
         }
     }

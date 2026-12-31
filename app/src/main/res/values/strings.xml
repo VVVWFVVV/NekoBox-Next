@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">NekoBox Next</string>
-    <string name="app_name_long" translatable="false">NekoBox for Android</string>
     <string name="app_desc">The universal proxy toolchain for Android, written in Kotlin.</string>
     <string name="project">Project</string>
     <string name="github">Source code</string>
-    <string name="telegram">Telegram update channel</string>
     <string name="oss_licenses">Open source licenses</string>
     <string name="app_version">Version</string>
     <string name="version_x">Version (%s)</string>
@@ -281,8 +279,6 @@
     <string name="no_proxies_found_in_file">No proxies found in the file</string>
     <string name="no_proxies_found_in_clipboard">No proxies found in the clipboard</string>
     <string name="deduplication">Deduplication</string>
-    <string name="donate">Donate</string>
-    <string name="donate_info">I love money</string>
     <string name="ignore_battery_optimizations">Ignore battery optimizations</string>
     <string name="ignore_battery_optimizations_sum">Remove some restrictions</string>
     <!-- plugin -->
@@ -536,7 +532,6 @@
     <string name="log_level">Log Level</string>
     <string name="enable_clash_api_summary">Provide clash api and yacd dashboard at 127.0.0.1:9090</string>
     <string name="xtls_flow">Flow (VLESS Sub-protocol)</string>
-    <string name="ads">Ads</string>
     <string name="bypass_lan_in_core">Bypass LAN in Core</string>
     <string name="need_restart">Restart APP to apply changes</string>
     <string name="use_selector">Use selector</string>
@@ -575,18 +570,13 @@
     <string name="network_change_reset_connections">Reset outbound connections when network changes</string>
     <string name="wake_reset_connections">Reset outbound connections when device wake from sleep</string>
     <string name="preview_version_hint">This application is a preview version and may contain many problems. If you do not want to test it, please go to GitHub to download the Release version!</string>
-    <string name="check_update_preview">Check for preview version updates</string>
-    <string name="check_update_release">Check for release version updates</string>
     <string name="update_dialog_title">New version available</string>
     <string name="update_dialog_message">Current version: %1$s\nAvailable version: %2$s\nDo you want to download it?</string>
-    <string name="check_update_no">Check successful, but no updates.</string>
     <string name="reset_settings">Restore default settings</string>
     <string name="reset_settings_message">Restore default settings, but data such as nodes and groups will be retained. To completely clear data, clear application data directly in the system settings.</string>
     <string name="minimize">Minimize</string>
     <string name="app_list_permission_denied">Unable to read installed apps.\nThis is usually because the system has restricted app read permissions.\nPlease grant permissions in the system settings.</string>
     <string name="open_app_settings">Open System Settings</string>
-    <string name="upstream_release">Original release 1.4.2</string>
-    <string name="maintenance_build_info">Independent build. Updates must use the same local signing key.</string>
 
     <string name="sub_preview">Review subscription changes</string>
     <string name="sub_preview_count">“%1$s” will go from %2$d to %3$d profiles.</string>
@@ -631,4 +621,14 @@
     <string name="backup_partial_failed">Configuration saved, but settings could not be restored. Check available storage and try again.</string>
 
     <string name="sub_not_updated">%1$d profiles · Not updated yet</string>
+    <string name="next_maintainer">Android proxy client maintained by VVVWFVVV</string>
+    <string name="next_check_update">Check for updates</string>
+    <string name="next_current_version">Current version %1$s</string>
+    <string name="next_checking">Checking GitHub for the latest release…</string>
+    <string name="next_up_to_date">No newer release available.\n\nInstalled  %1$s\nGitHub  %2$s</string>
+    <string name="next_check_failed">Could not check GitHub. Try again later or view the releases page.</string>
+    <string name="next_view_update">View update</string>
+    <string name="next_releases">GitHub releases</string>
+    <string name="next_issues">Report an issue</string>
+    <string name="next_no_browser">No browser available</string>
 </resources>

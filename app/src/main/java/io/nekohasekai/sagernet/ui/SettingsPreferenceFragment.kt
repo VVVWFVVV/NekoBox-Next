@@ -43,6 +43,10 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         DataStore.initGlobal()
         addPreferencesFromResource(R.xml.global_preferences)
         appearancePreferences.bind()
+        findPreference<UrlTestPreference>(Key.CONNECTION_TEST_URL)!!.setOnPreferenceClickListener {
+            SiteListDialog().show(childFragmentManager, Key.CONNECTION_TEST_SITES)
+            true
+        }
 
         val appTheme = findPreference<ColorPickerPreference>(Key.APP_THEME)!!
         appTheme.setOnPreferenceChangeListener { _, newTheme ->

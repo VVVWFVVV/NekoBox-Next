@@ -5,7 +5,10 @@ import android.graphics.drawable.GradientDrawable
 import android.text.format.Formatter
 import android.view.View
 import android.view.ViewStub
+import android.widget.LinearLayout
+import io.nekohasekai.sagernet.ui.SiteReport
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService.State
 import io.nekohasekai.sagernet.database.DataStore
@@ -17,10 +20,34 @@ internal class ConnectionPanel(private val activity: MainActivity, view: View) {
     private val compact = view.resources.configuration.screenHeightDp < 500
 
     init {
-        binding.root.background = NextSurface(binding.root, 26)
+        binding.root.background = GradientDrawable().apply {
+            cornerRadius = view.px(20).toFloat()
+            setColor(view.color(R.color.next_subtle))
+        }
+        binding.root.updateLayoutParams<android.view.ViewGroup.MarginLayoutParams> {
+            setMargins(view.px(8), 0, view.px(8), view.px(if (compact) 4 else 8))
+        }
         if (compact) {
             binding.root.setPaddingRelative(view.px(14), 0, view.px(12), 0)
             binding.connectionStatus.textSize = 16f
+            binding.connectionSites.updateLayoutParams<LinearLayout.LayoutParams> { topMargin = 0 }
+            if (view.resources.configuration.screenWidthDp >= 540) {
+                binding.connectionDetails.orientation = LinearLayout.HORIZONTAL
+                binding.connectionStatus.updateLayoutParams<LinearLayout.LayoutParams> {
+                    width = LinearLayout.LayoutParams.WRAP_CONTENT
+                }
+                binding.connectionRates.updateLayoutParams<LinearLayout.LayoutParams> {
+                    width = 0
+                    weight = 1f
+                    topMargin = 0
+                    marginStart = view.px(16)
+                }
+                binding.connectionHint.updateLayoutParams<LinearLayout.LayoutParams> {
+                    width = LinearLayout.LayoutParams.WRAP_CONTENT
+                    topMargin = 0
+                    marginStart = view.px(12)
+                }
+            }
         }
         binding.connectionSwitch.setOnClickListener {
             // The service callback owns checked state, including a denied VPN request.
@@ -28,10 +55,11 @@ internal class ConnectionPanel(private val activity: MainActivity, view: View) {
             activity.toggleConnection()
         }
         binding.connectionDetails.setOnClickListener {
-            if (DataStore.serviceState.connected) activity.binding.stats.testConnection()
+            activity.testConnection()
         }
         update(DataStore.serviceState)
         speed(0, 0)
+        render(activity.siteTests.report.value)
     }
 
     fun update(state: State) = with(binding) {
@@ -58,10 +86,12 @@ internal class ConnectionPanel(private val activity: MainActivity, view: View) {
         connectionStatus.setTextColor(if (state.connected) color else root.color(R.color.next_text))
     }
 
-    fun testResult(text: CharSequence) {
-        if (DataStore.serviceState.connected) {
-            binding.connectionHint.isVisible = true
-            binding.connectionHint.text = text
+    fun render(report: SiteReport?) = with(binding) {
+        val connected = report.takeIf { DataStore.serviceState.connected }
+        connectionSites.show(connected, root.color(R.color.next_text), true)
+        if (connected != null) {
+            connectionHint.isVisible = !compact || root.resources.configuration.screenWidthDp >= 620
+            connectionHint.text = connected.hint(root.context)
         }
     }
 

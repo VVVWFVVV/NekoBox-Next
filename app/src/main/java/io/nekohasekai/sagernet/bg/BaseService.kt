@@ -22,7 +22,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import libcore.Libcore
-import moe.matsuri.nb4a.Protocols
+import io.nekohasekai.sagernet.bg.proto.SiteBatch
 import moe.matsuri.nb4a.utils.Util
 import java.net.UnknownHostException
 
@@ -139,16 +139,27 @@ class BaseService {
             callbacks.unregister(cb)
         }
 
-        override fun urlTest(): Int {
-            if (data?.proxy?.box == null) {
-                error("core not started")
-            }
-            try {
-                return Libcore.urlTest(
-                    data!!.proxy!!.box, DataStore.connectionTestURL, 3000
-                )
+        // The caller can select a saved site, never an arbitrary URL. Keep the
+        // running box strongly referenced so a concurrent stop cannot fall
+        // through to Libcore's null-box (direct) route.
+        override fun testSite(index: Int, profileId: Long): Int {
+            val session = data ?: return SiteBatch.FAILED
+            val proxy = session.proxy ?: return SiteBatch.FAILED
+            if (!session.state.connected || !proxy.isInitialized() ||
+                DataStore.selectedProxy != profileId ||
+                (proxy.config.selectorGroupId < 0 && proxy.profile.id != profileId)
+            ) return SiteBatch.FAILED
+            val site = DataStore.testSites().getOrNull(index) ?: return SiteBatch.FAILED
+            val start = SystemClock.elapsedRealtime()
+            return try {
+                val rtt = Libcore.urlTest(proxy.box, site.url, SiteBatch.TIMEOUT_MS)
+                if (session.proxy === proxy && session.state.connected) rtt else SiteBatch.FAILED
             } catch (e: Exception) {
-                error(Protocols.genFriendlyMsg(e.readableMessage))
+                // Go errors can contain the entire URL. Only send a status code to the UI.
+                val message = e.message.orEmpty()
+                if (SystemClock.elapsedRealtime() - start >= SiteBatch.TIMEOUT_MS ||
+                    message.contains("deadline exceeded", true) || message.contains("timeout", true)
+                ) SiteBatch.TIMED_OUT else SiteBatch.FAILED
             }
         }
 

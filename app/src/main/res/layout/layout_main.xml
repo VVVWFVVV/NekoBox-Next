@@ -94,6 +94,12 @@
                     android:textSize="16sp"
                     tools:text="@string/connection_test_available" />
 
+                <io.nekohasekai.sagernet.widget.SiteResultsView
+                    android:id="@+id/classic_sites"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
             </LinearLayout>
 
         </io.nekohasekai.sagernet.widget.StatsBar>

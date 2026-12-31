@@ -14,4 +14,5 @@
     <color name="next_link">#AFD0FF</color>
     <color name="next_tint">#9110141B</color>
     <bool name="next_light_status">false</bool>
+    <color name="site_failure">#FFB49C</color>
 </resources>

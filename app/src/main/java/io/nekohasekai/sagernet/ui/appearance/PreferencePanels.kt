@@ -16,6 +16,7 @@ internal fun PreferenceFragmentCompat.stylePreferences() {
     list.updatePadding(left = list.px(16), right = list.px(16), bottom = list.px(20))
     list.clipToPadding = false
     list.addItemDecoration(PreferencePanels(list))
+    (parentFragment?.view as? FloatingPage)?.bind(list)
 }
 
 private class PreferencePanels(list: RecyclerView) : RecyclerView.ItemDecoration() {

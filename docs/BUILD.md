@@ -2,7 +2,7 @@
 
 ## 选择源码
 
-- **构建 Android 应用**　克隆本仓库并检出 `v1.4.3-maint.3`，或解压 [Release 对应源码](https://github.com/VVVWFVVV/NekoBox-Next/releases/download/v1.4.3-maint.3/NekoBox-Next-1.4.3-maint.3-source.zip)，进入其中的 `NekoBoxForAndroid`。预编译的 `app/libs/libcore.aar` 和 `app/src/main/assets/sing-box/` 已随附。
+- **构建 Android 应用**　克隆本仓库并检出 `v1.4.5`，或解压 [Release 对应源码](https://github.com/VVVWFVVV/NekoBox-Next/releases/download/v1.4.5/NekoBox-Next-1.4.5-source.zip)，进入其中的 `NekoBoxForAndroid`。预编译的 `app/libs/libcore.aar` 和 `app/src/main/assets/sing-box/` 已随附。
 - **重新生成原生库**　Release 源码包在 Android 目录旁放置 `sing-box` 与 `libneko` 的配套源文件，另提供 `go-sources` 供查阅 Go 依赖。仅克隆 Git 仓库时，按下方步骤获取两个相邻目录。
 
 ### 1. 构建 Android 应用
@@ -15,9 +15,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Gradle 构建失败' }
 python .\buildScript\check-subscription-state.py
 ```
 
-Linux 和 macOS 使用 `./gradlew` 和 `python3`。数据库脚本依赖 Gradle 生成的代码，请在上述任务之后执行。未签名 APK 位于 `app/build/outputs/apk/oss/release/`。版本名、包名和基础版本代码由 [nb4a.properties](../nb4a.properties) 提供，ABI 拆分后 ARM64 代码为 245。
+Linux 和 macOS 使用 `./gradlew` 和 `python3`。数据库脚本依赖 Gradle 生成的代码，请在上述任务之后执行。未签名 APK 位于 `app/build/outputs/apk/oss/release/`。版本名、包名和基础版本代码由 [nb4a.properties](../nb4a.properties) 提供，ABI 拆分后 ARM64 代码为 260。
 
-本次使用 Gradle 8.11.1、AGP 8.9.2、Kotlin 插件 2.1.21 与 KSP 2.1.21-2.0.1。Wrapper 配置已固定 Gradle 发行包 SHA-256。发行时单元测试共 38 项。编译可能提示上游资源格式、过时 API 及 Java 8 选项警告。
+本次使用 Gradle 8.11.1、AGP 8.9.2、Kotlin 插件 2.1.21 与 KSP 2.1.21-2.0.1。Wrapper 配置已固定 Gradle 发行包 SHA-256。发行时单元测试共 66 项。编译可能提示上游资源格式、过时 API 及 Java 8 选项警告。
 
 ### 2. 可选的原生库重建
 
@@ -65,8 +65,8 @@ Pop-Location
 可使用 Android SDK 自带的 `apksigner`。Windows 另提供可选的 [本地签名脚本](../buildScript/sign-local.ps1)，适用于有自有签名的构建者。不要把签名目录、口令、备份或本地配置放入仓库。使用 Android SDK Build Tools 核验下载的发行包时执行以下命令。
 
 ```sh
-apksigner verify --verbose --print-certs NekoBox-Next-1.4.3-maint.3-arm64-v8a.apk
-zipalign -c -P 16 4 NekoBox-Next-1.4.3-maint.3-arm64-v8a.apk
+apksigner verify --verbose --print-certs NekoBox-Next-1.4.5-arm64-v8a.apk
+zipalign -c -P 16 4 NekoBox-Next-1.4.5-arm64-v8a.apk
 ```
 
 预期 v1、v2、v3 均通过。证书指纹及 APK SHA-256 见 [README](../README.md)。下载自定义源码包后还可在其顶层目录使用 `sha256sum -c SOURCE-SHA256SUMS.txt` 逐项验证。

@@ -80,6 +80,11 @@ internal class NextSurface(
             else intArrayOf(0x99ffffff.toInt(), 0x15ffffff, 0x55c0dcff), null, Shader.TileMode.CLAMP)
     }
 
+    override fun getOutline(outline: Outline) {
+        outline.setRoundRect(bounds, min(owner.px(radiusDp).toFloat(), bounds.height() / 2f))
+        outline.alpha = .35f
+    }
+
     override fun draw(canvas: Canvas) {
         val radius = min(owner.px(radiusDp).toFloat(), box.height() / 2f)
         brush.style = Paint.Style.FILL

@@ -13,8 +13,8 @@ import androidx.lifecycle.whenStarted
 import com.google.android.material.bottomappbar.BottomAppBar
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.ui.SiteReport
 import io.nekohasekai.sagernet.database.DataStore
-import io.nekohasekai.sagernet.ktx.*
 import io.nekohasekai.sagernet.ui.MainActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -88,13 +88,13 @@ class StatsBar @JvmOverloads constructor(
         }
         if ((state == BaseService.State.Connected).also { hideOnScroll = it }) {
             postWhenStarted {
-                if (allowShow) performShow()
-                setStatus(app.getText(R.string.vpn_connected))
+                if (allowShow && DataStore.serviceState.connected) performShow()
             }
         } else {
             postWhenStarted {
-                performHide()
+                if (!DataStore.serviceState.connected) performHide()
             }
+            render(null)
             updateSpeed(0, 0)
             setStatus(
                 context.getText(
@@ -122,48 +122,9 @@ class StatsBar @JvmOverloads constructor(
         }"
     }
 
-    var onTestStatus: ((CharSequence) -> Unit)? = null
-
-    private fun showTestStatus(text: CharSequence) {
-        setStatus(text)
-        onTestStatus?.invoke(text)
+    internal fun render(report: SiteReport?) {
+        val connected = report.takeIf { DataStore.serviceState.connected }
+        findViewById<SiteResultsView>(R.id.classic_sites).show(connected, statusText.currentTextColor, false)
+        if (connected != null) setStatus(connected.hint(context))
     }
-
-    fun testConnection() {
-        if (!isEnabled) return
-        val activity = context as MainActivity
-        isEnabled = false
-        showTestStatus(app.getText(R.string.connection_test_testing))
-        runOnDefaultDispatcher {
-            try {
-                val elapsed = activity.urlTest()
-                onMainDispatcher {
-                    isEnabled = true
-                    showTestStatus(
-                        app.getString(
-                            if (DataStore.connectionTestURL.startsWith("https://")) {
-                                R.string.connection_test_available
-                            } else {
-                                R.string.connection_test_available_http
-                            }, elapsed
-                        )
-                    )
-                }
-
-            } catch (e: Exception) {
-                Logs.w(e.toString())
-                onMainDispatcher {
-                    isEnabled = true
-                    showTestStatus(app.getText(R.string.next_test))
-
-                    activity.snackbar(
-                        app.getString(
-                            R.string.connection_test_error, e.readableMessage
-                        )
-                    ).show()
-                }
-            }
-        }
-    }
-
 }

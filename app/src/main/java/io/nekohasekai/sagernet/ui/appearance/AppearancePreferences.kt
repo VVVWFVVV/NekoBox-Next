@@ -5,11 +5,14 @@ import android.net.Uri
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -17,6 +20,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.Key
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.preference.PublicDatabase
+import io.nekohasekai.sagernet.ui.MainActivity
 import io.nekohasekai.sagernet.ui.ThemedActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -53,6 +58,17 @@ internal class AppearancePreferences(private val fragment: PreferenceFragmentCom
         }
         row(Key.APP_THEME).isVisible = !appearance.modern
         row(Key.SHOW_BOTTOM_BAR).isVisible = !appearance.modern
+        row("navigationSize").apply {
+            // Restored children create preferences during super.onCreate, before the bar exists.
+            val host = activity as? MainActivity
+            isVisible = appearance.modern && host != null
+            summary = sizeSummary(host?.bottomNavigation?.size ?: appearance.navigation)
+            setOnPreferenceClickListener {
+                val bar = host?.bottomNavigation ?: return@setOnPreferenceClickListener false
+                adjustNavigation(this, bar)
+                true
+            }
+        }
         row(Key.GLASS_TRANSPARENCY).apply {
             isVisible = appearance.glass
             summary = context.getString(R.string.interface_opacity,
@@ -105,6 +121,90 @@ internal class AppearancePreferences(private val fragment: PreferenceFragmentCom
                 reset.isEnabled = true
                 choose.summary = before
             }
+        }
+    }
+
+    private fun sizeSummary(size: NavigationSize) = fragment.getString(
+        R.string.next_navigation_summary, size.widthPercent, size.heightDp
+    )
+
+    private fun adjustNavigation(preference: Preference, bar: NextNavigation) {
+        val host = activity
+        val original = bar.size
+        val panel = LinearLayout(host).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(24), px(16), px(24), 0)
+        }
+        fun slider(idRes: Int, name: Int, format: Int, range: IntRange, initial: Int, change: (Int) -> Unit): SeekBar {
+            val caption = LinearLayout(host).apply { gravity = Gravity.CENTER_VERTICAL }
+            caption.addView(TextView(host).apply {
+                setText(name)
+                textSize = 16f
+                setTextColor(color(R.color.next_text))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val value = TextView(host).apply {
+                textSize = 17f
+                setTextColor(color(R.color.next_accent))
+                text = host.getString(format, initial)
+            }
+            caption.addView(value)
+            panel.addView(caption)
+            return SeekBar(host).apply {
+                id = idRes
+                contentDescription = host.getString(name)
+                max = range.last - range.first
+                progress = initial - range.first
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onStartTrackingTouch(bar: SeekBar) = Unit
+                    override fun onStopTrackingTouch(bar: SeekBar) = Unit
+                    override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                        val current = progress + range.first
+                        value.text = host.getString(format, current)
+                        change(current)
+                    }
+                })
+                panel.addView(this, ViewGroup.LayoutParams.MATCH_PARENT, px(48))
+            }
+        }
+        val width = slider(R.id.next_width, R.string.next_navigation_width, R.string.interface_opacity,
+            NavigationSize.WIDTH, original.widthPercent) { bar.size = bar.size.copy(widthPercent = it) }
+        val height = slider(R.id.next_height, R.string.next_navigation_height, R.string.next_navigation_dp,
+            NavigationSize.HEIGHT, original.heightDp) { bar.size = bar.size.copy(heightDp = it) }
+        panel.addView(TextView(host).apply {
+            setText(R.string.next_navigation_hint)
+            setTextColor(color(R.color.next_muted))
+            textSize = 13f
+        })
+
+        var saved = false
+        val dialog = MaterialAlertDialogBuilder(host)
+            .setTitle(R.string.next_navigation_size)
+            .setView(ScrollView(host).apply { addView(panel) })
+            .setNeutralButton(R.string.next_navigation_reset, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.next_navigation_save) { _, _ ->
+                val size = bar.size
+                PublicDatabase.instance.runInTransaction {
+                    store.putInt(Key.NAV_WIDTH, size.widthPercent)
+                    store.putInt(Key.NAV_HEIGHT, size.heightDp)
+                }
+                preference.summary = sizeSummary(size)
+                saved = true
+            }
+            .create()
+        val lifecycle = fragment.viewLifecycleOwner.lifecycle
+        val observer = object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) = dialog.dismiss()
+        }
+        lifecycle.addObserver(observer)
+        dialog.setOnDismissListener {
+            lifecycle.removeObserver(observer)
+            if (!saved) bar.size = original
+        }
+        dialog.show()
+        dialog.getButton(android.content.DialogInterface.BUTTON_NEUTRAL).setOnClickListener {
+            width.progress = NavigationSize.DEFAULT_WIDTH - NavigationSize.WIDTH.first
+            height.progress = NavigationSize.DEFAULT_HEIGHT - NavigationSize.HEIGHT.first
         }
     }
 

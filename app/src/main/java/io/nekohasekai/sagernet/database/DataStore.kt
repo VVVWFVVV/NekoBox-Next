@@ -155,8 +155,25 @@ object DataStore : OnPreferenceDataStoreChangeListener {
     val persistAcrossReboot by configurationStore.boolean(Key.PERSIST_ACROSS_REBOOT) { false }
 
     var appendHttpProxy by configurationStore.boolean(Key.APPEND_HTTP_PROXY)
-    var connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
-    var connectionTestConcurrent by configurationStore.int("connectionTestConcurrent") { 5 }
+    val connectionTestURL by configurationStore.string(Key.CONNECTION_TEST_URL) { CONNECTION_TEST_URL }
+    val connectionTestConcurrent get() = configurationStore.getInt(
+        Key.CONNECTION_TEST_CONCURRENT, TestSites.DEFAULT_CONCURRENCY
+    ).takeIf { it > 0 } ?: TestSites.DEFAULT_CONCURRENCY
+
+    internal fun testSites() = TestSites.read(
+        connectionTestURL, configurationStore.getString(Key.CONNECTION_TEST_SITES)
+    )
+
+    internal fun saveTestSites(sites: List<TestSite>, concurrent: Int) {
+        require(concurrent > 0)
+        val encoded = TestSites.encode(sites)
+        PublicDatabase.instance.runInTransaction {
+            configurationStore.putString(Key.CONNECTION_TEST_URL, sites.first().url)
+            configurationStore.putInt(Key.CONNECTION_TEST_CONCURRENT, concurrent)
+            configurationStore.putString(Key.CONNECTION_TEST_SITES, encoded)
+        }
+    }
+
     var alwaysShowAddress by configurationStore.boolean(Key.ALWAYS_SHOW_ADDRESS)
 
     var tunImplementation by configurationStore.stringToInt(Key.TUN_IMPLEMENTATION) { TunImplementation.GVISOR }

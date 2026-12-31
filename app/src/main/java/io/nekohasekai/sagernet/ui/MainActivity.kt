@@ -11,6 +11,7 @@ import android.os.RemoteException
 import android.view.KeyEvent
 import android.view.MenuItem
 import androidx.activity.addCallback
+import androidx.activity.viewModels
 import androidx.annotation.IdRes
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -41,7 +42,7 @@ import io.nekohasekai.sagernet.fmt.PluginEntry
 import io.nekohasekai.sagernet.group.GroupInterfaceAdapter
 import io.nekohasekai.sagernet.group.GroupUpdater
 import io.nekohasekai.sagernet.ktx.alert
-import io.nekohasekai.sagernet.ktx.isPlay
+import io.nekohasekai.sagernet.update.NextProject
 import io.nekohasekai.sagernet.ktx.isPreview
 import io.nekohasekai.sagernet.ktx.launchCustomTab
 import io.nekohasekai.sagernet.ktx.onMainDispatcher
@@ -58,7 +59,9 @@ class MainActivity : ThemedActivity(),
 
     lateinit var binding: LayoutMainBinding
     lateinit var navigation: NavigationView
-    private var bottomNavigation: NextNavigation? = null
+    internal var bottomNavigation: NextNavigation? = null
+        private set
+    internal val siteTests by viewModels<SiteTestModel>()
     private var destination = R.id.nav_configuration
     private val panel get() =
         (supportFragmentManager.findFragmentById(R.id.fragment_holder) as? ConfigurationFragment)?.connectionPanel
@@ -81,7 +84,6 @@ class MainActivity : ThemedActivity(),
         navigation.setNavigationItemSelectedListener(this)
         if (appearance.modern) {
             bottomNavigation = NextNavigation(this)
-            binding.stats.onTestStatus = { panel?.testResult(it) }
         }
 
         if (savedInstanceState == null) {
@@ -103,10 +105,14 @@ class MainActivity : ThemedActivity(),
         }
 
         binding.fab.setOnClickListener { toggleConnection() }
-        binding.stats.setOnClickListener { if (DataStore.serviceState.connected) binding.stats.testConnection() }
+        binding.stats.setOnClickListener { testConnection() }
+        siteTests.report.observe(this) { report ->
+            if (appearance.modern) panel?.render(report)
+            else binding.stats.render(report)
+        }
 
         setContentView(binding.root)
-        changeState(BaseService.State.Idle)
+        changeState(BaseService.State.Idle, initial = true)
         connection.connect(this, this)
         DataStore.configurationStore.registerChangeListener(this)
         GroupManager.userInterface = GroupInterfaceAdapter(this)
@@ -152,7 +158,6 @@ class MainActivity : ThemedActivity(),
     fun refreshNavMenu(clashApi: Boolean) {
         if (::navigation.isInitialized) {
             navigation.menu.findItem(R.id.nav_traffic)?.isVisible = clashApi
-            navigation.menu.findItem(R.id.nav_tuiguang)?.isVisible = !isPlay
         }
     }
 
@@ -170,11 +175,12 @@ class MainActivity : ThemedActivity(),
         }
     }
 
-    fun urlTest(): Int {
-        if (!DataStore.serviceState.connected || connection.service == null) {
-            error("not started")
-        }
-        return connection.service!!.urlTest()
+    internal fun testConnection() {
+        if (DataStore.serviceState.connected) siteTests.test()
+    }
+
+    private fun refreshSites(reset: Boolean = false) {
+        siteTests.attach(connection.service.takeIf { DataStore.serviceState.connected }, reset)
     }
 
     suspend fun importSubscription(uri: Uri) {
@@ -291,9 +297,9 @@ class MainActivity : ThemedActivity(),
             .setPositiveButton(R.string.action_download) { _, _ ->
                 showDownloadDialog(pluginEntity)
             }
-            .setNeutralButton(android.R.string.cancel, null)
+            .setNegativeButton(android.R.string.cancel, null)
             .setNeutralButton(R.string.action_learn_more) { _, _ ->
-                launchCustomTab("https://matsuridayo.github.io/nb4a-plugin/")
+                launchCustomTab(NextProject.PLUGINS)
             }
             .show()
     }
@@ -313,15 +319,15 @@ class MainActivity : ThemedActivity(),
             fdroidIndex = index++
         }
 
-        items.add(getString(R.string.download))
-        val downloadIndex = index
+        val downloadLink = pluginEntry.downloadSource.downloadLink
+        if (downloadLink != null) items.add(getString(R.string.download))
 
         MaterialAlertDialogBuilder(this).setTitle(pluginEntry.name)
             .setItems(items.toTypedArray()) { _, which ->
                 when (which) {
                     playIndex -> launchCustomTab("https://play.google.com/store/apps/details?id=${pluginEntry.packageName}")
                     fdroidIndex -> launchCustomTab("https://f-droid.org/packages/${pluginEntry.packageName}/")
-                    downloadIndex -> launchCustomTab(pluginEntry.downloadSource.downloadLink)
+                    else -> downloadLink?.let { launchCustomTab(it) }
                 }
             }
             .show()
@@ -336,49 +342,54 @@ class MainActivity : ThemedActivity(),
 
 
     @SuppressLint("CommitTransaction")
-    fun displayFragment(fragment: ToolbarFragment) {
+    private fun displayFragment(fragment: ToolbarFragment, direction: Int) {
         if (!appearance.modern && fragment is ConfigurationFragment) {
             binding.stats.allowShow = true
+            if (DataStore.serviceState.connected) binding.stats.performShow()
             binding.fab.show()
         } else if (!appearance.modern && !DataStore.showBottomBar) {
             binding.stats.allowShow = false
             binding.stats.performHide()
             binding.fab.hide()
         }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_holder, fragment)
+        val transaction = supportFragmentManager.beginTransaction()
+        if (direction > 0) transaction.setCustomAnimations(R.anim.next_enter_right, R.anim.next_exit_left)
+        if (direction < 0) transaction.setCustomAnimations(R.anim.next_enter_left, R.anim.next_exit_right)
+        transaction.replace(R.id.fragment_holder, fragment)
             .commitAllowingStateLoss()
         binding.drawerLayout.closeDrawers()
     }
 
     fun displayFragmentWithId(@IdRes id: Int): Boolean {
-        when (id) {
-            R.id.nav_configuration -> {
-                displayFragment(ConfigurationFragment())
-            }
+        val fragment = when (id) {
+            R.id.nav_configuration -> ConfigurationFragment()
 
-            R.id.nav_group -> displayFragment(GroupFragment())
-            R.id.nav_route -> displayFragment(RouteFragment())
-            R.id.nav_settings -> displayFragment(SettingsFragment())
-            R.id.nav_traffic -> displayFragment(WebviewFragment())
-            R.id.nav_tools -> displayFragment(ToolsFragment())
-            R.id.nav_logcat -> displayFragment(LogcatFragment())
+            R.id.nav_group -> GroupFragment()
+            R.id.nav_route -> RouteFragment()
+            R.id.nav_settings -> SettingsFragment()
+            R.id.nav_traffic -> WebviewFragment()
+            R.id.nav_tools -> ToolsFragment()
+            R.id.nav_logcat -> LogcatFragment()
             R.id.nav_faq -> {
-                launchCustomTab("https://matsuridayo.github.io/")
+                binding.drawerLayout.closeDrawers()
+                launchCustomTab(NextProject.GUIDE)
                 return false
             }
 
-            R.id.nav_about -> displayFragment(AboutFragment())
-            R.id.nav_tuiguang -> {
-                launchCustomTab("https://neko-box.pages.dev/喵")
+            R.id.nav_about -> AboutFragment()
+            R.id.nav_check_update -> {
+                binding.drawerLayout.closeDrawers()
+                UpdateDialog.open(supportFragmentManager)
                 return false
             }
 
             else -> return false
         }
+        val direction = bottomNavigation?.direction(destination, id) ?: 0
+        displayFragment(fragment, direction)
         navigation.setCheckedItem(id)
         destination = id
-        bottomNavigation?.select(id)
+        bottomNavigation?.select(id, direction != 0)
         return true
     }
 
@@ -386,6 +397,7 @@ class MainActivity : ThemedActivity(),
         state: BaseService.State,
         msg: String? = null,
         animate: Boolean = false,
+        initial: Boolean = false,
     ) {
         val previous = DataStore.serviceState
         DataStore.serviceState = state
@@ -394,6 +406,11 @@ class MainActivity : ThemedActivity(),
         } else {
             binding.fab.changeState(state, previous, animate)
             binding.stats.changeState(state)
+        }
+        if (!initial) refreshSites()
+        if (state.connected) {
+            if (appearance.modern) panel?.render(siteTests.report.value)
+            else binding.stats.render(siteTests.report.value)
         }
         if (msg != null) snackbar(getString(R.string.vpn_error, msg)).show()
     }
@@ -424,6 +441,7 @@ class MainActivity : ThemedActivity(),
 
     override fun onServiceDisconnected() = changeState(BaseService.State.Idle)
     override fun onBinderDied() {
+        changeState(BaseService.State.Idle)
         connection.disconnect(this)
         connection.connect(this, this)
     }
@@ -435,6 +453,7 @@ class MainActivity : ThemedActivity(),
     // may NOT called when app is in background
     // ONLY do UI update here, write DB in bg process
     override fun cbSpeedUpdate(stats: SpeedDisplayData) {
+        if (!DataStore.serviceState.connected) return
         if (appearance.modern) panel?.speed(stats.txRateProxy, stats.rxRateProxy)
         else binding.stats.updateSpeed(stats.txRateProxy, stats.rxRateProxy)
     }
@@ -449,6 +468,7 @@ class MainActivity : ThemedActivity(),
         val old = DataStore.selectedProxy
         DataStore.selectedProxy = id
         DataStore.currentProfile = id
+        refreshSites(reset = old != id)
         runOnDefaultDispatcher {
             ProfileManager.postUpdate(old, true)
             ProfileManager.postUpdate(id, true)
@@ -457,6 +477,9 @@ class MainActivity : ThemedActivity(),
 
     override fun onPreferenceDataStoreChanged(store: PreferenceDataStore, key: String) {
         when (key) {
+            Key.CONNECTION_TEST_SITES, Key.PROFILE_ID -> binding.root.post {
+                if (!isDestroyed) refreshSites()
+            }
             Key.SERVICE_MODE -> onBinderDied()
             Key.PROXY_APPS, Key.BYPASS_MODE, Key.INDIVIDUAL -> {
                 if (DataStore.serviceState.canStop) {

@@ -36,7 +36,7 @@ import moe.matsuri.nb4a.utils.toBytesString
 import java.lang.NumberFormatException
 import java.util.*
 
-class GroupFragment : ToolbarFragment(R.layout.layout_group),
+class GroupFragment : ToolbarFragment(R.layout.layout_group, R.id.group_list),
     Toolbar.OnMenuItemClickListener {
 
     lateinit var activity: MainActivity
@@ -49,7 +49,9 @@ class GroupFragment : ToolbarFragment(R.layout.layout_group),
         super.onViewCreated(view, savedInstanceState)
         activity = requireActivity() as MainActivity
 
-        ViewCompat.setOnApplyWindowInsetsListener(view, ListListener)
+        if (!(requireActivity() as MainActivity).appearance.modern) {
+            ViewCompat.setOnApplyWindowInsetsListener(view, ListListener)
+        }
         toolbar.setTitle(R.string.menu_group)
         toolbar.inflateMenu(R.menu.add_group_menu)
         toolbar.setOnMenuItemClickListener(this)

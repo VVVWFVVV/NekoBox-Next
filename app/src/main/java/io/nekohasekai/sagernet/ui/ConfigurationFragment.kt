@@ -110,6 +110,7 @@ import okhttp3.internal.closeQuietly
 import java.net.InetSocketAddress
 import java.net.Socket
 import io.nekohasekai.sagernet.ui.appearance.ConnectionPanel
+import io.nekohasekai.sagernet.ui.appearance.FloatingPage
 import io.nekohasekai.sagernet.ui.appearance.px
 import io.nekohasekai.sagernet.ui.appearance.color
 import java.net.UnknownHostException
@@ -120,7 +121,7 @@ import java.util.zip.ZipInputStream
 
 class ConfigurationFragment @JvmOverloads constructor(
     val select: Boolean = false, val selectedItem: ProxyEntity? = null, val titleRes: Int = 0
-) : ToolbarFragment(R.layout.layout_group_list),
+) : ToolbarFragment(R.layout.layout_group_list, R.id.group_pager),
     PopupMenu.OnMenuItemClickListener,
     Toolbar.OnMenuItemClickListener,
     SearchView.OnQueryTextListener,
@@ -728,7 +729,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             }
             test.proxyN = profilesList.size
             val profiles = ConcurrentLinkedQueue(profilesList)
-            repeat(DataStore.connectionTestConcurrent) {
+            repeat(minOf(DataStore.connectionTestConcurrent, profilesList.size)) {
                 testJobs.add(launch(Dispatchers.IO) {
                     while (isActive) {
                         val profile = profiles.poll() ?: break
@@ -858,7 +859,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             val profilesList = SagerDatabase.proxyDao.getByGroup(group.id)
             test.proxyN = profilesList.size
             val profiles = ConcurrentLinkedQueue(profilesList)
-            repeat(DataStore.connectionTestConcurrent) {
+            repeat(minOf(DataStore.connectionTestConcurrent, profilesList.size)) {
                 testJobs.add(launch(Dispatchers.IO) {
                     val urlTest = UrlTest() // note: this is NOT in bg process
                     while (isActive) {
@@ -1175,6 +1176,7 @@ class ConfigurationFragment @JvmOverloads constructor(
             configurationListView = view.findViewById(R.id.configuration_list)
             if ((activity as? ThemedActivity)?.appearance?.modern == true) {
                 configurationListView.setPadding(view.px(12), view.px(2), view.px(12), view.px(10))
+                (parentFragment?.view as? FloatingPage)?.bind(configurationListView)
             }
             layoutManager = FixedLinearLayoutManager(configurationListView)
             configurationListView.layoutManager = layoutManager

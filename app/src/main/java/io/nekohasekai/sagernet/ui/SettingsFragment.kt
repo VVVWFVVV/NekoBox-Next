@@ -6,12 +6,14 @@ import androidx.core.view.ViewCompat
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.widget.ListListener
 
-class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings) {
+class SettingsFragment : ToolbarFragment(R.layout.layout_config_settings, R.id.settings) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        ViewCompat.setOnApplyWindowInsetsListener(view, ListListener)
+        if (!(requireActivity() as MainActivity).appearance.modern) {
+            ViewCompat.setOnApplyWindowInsetsListener(view, ListListener)
+        }
         toolbar.setTitle(R.string.settings)
 
         if (childFragmentManager.findFragmentById(R.id.settings) == null) {
