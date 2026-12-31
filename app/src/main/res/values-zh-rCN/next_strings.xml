@@ -1,0 +1,22 @@
+<resources>
+    <string name="next_hint">选择节点后打开右侧开关</string>
+    <string name="interface_style">界面风格</string>
+    <string name="style_classic">经典</string>
+    <string name="style_miuix">Miuix</string>
+    <string name="style_glass">液态玻璃</string>
+    <string name="glass_transparency">玻璃透明度</string>
+    <string name="choose_wallpaper">选择背景图片</string>
+    <string name="reset_wallpaper">恢复内置渐变</string>
+    <string name="wallpaper_default">内置渐变</string>
+    <string name="wallpaper_custom">自定义图片 · 仅保存在本机</string>
+    <string name="wallpaper_failed">无法使用这张图片，请换一张不超过 24 MB 的图片。</string>
+    <string name="wallpaper_reset_failed">未能移除自定义图片。</string>
+    <string name="wallpaper_busy">正在处理图片…</string>
+    <string name="interface_opacity">%1$d%%</string>
+    <string name="next_connected">已连接</string>
+    <string name="next_test">点此测试连接</string>
+    <string name="next_drawer">打开侧栏</string>
+    <string name="next_status">连接状态</string>
+    <string name="next_down">↓ %1$s/秒</string>
+    <string name="next_up">↑ %1$s/秒</string>
+</resources>

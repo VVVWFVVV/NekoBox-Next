@@ -1,0 +1,22 @@
+<resources>
+    <string name="next_hint">Select a profile and turn on the switch</string>
+    <string name="interface_style">Interface style</string>
+    <string name="style_classic">Classic</string>
+    <string name="style_miuix">Miuix</string>
+    <string name="style_glass">Liquid glass</string>
+    <string name="glass_transparency">Glass transparency</string>
+    <string name="choose_wallpaper">Choose background image</string>
+    <string name="reset_wallpaper">Restore built-in gradient</string>
+    <string name="wallpaper_default">Built-in gradient</string>
+    <string name="wallpaper_custom">Custom image · saved on this device only</string>
+    <string name="wallpaper_failed">Could not use this image. Try a different one (up to 24 MB).</string>
+    <string name="wallpaper_reset_failed">Could not remove the custom image.</string>
+    <string name="wallpaper_busy">Preparing image…</string>
+    <string name="interface_opacity">%1$d%%</string>
+    <string name="next_connected">Connected</string>
+    <string name="next_test">Tap to test the connection</string>
+    <string name="next_drawer">Open navigation menu</string>
+    <string name="next_status">Connection status</string>
+    <string name="next_down">↓ %1$s/s</string>
+    <string name="next_up">↑ %1$s/s</string>
+</resources>

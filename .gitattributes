@@ -1,0 +1,11 @@
+* -text
+*.sh text eol=lf
+gradlew text eol=lf
+run text eol=lf
+*.bat text eol=crlf
+*.aar binary
+*.jar binary
+*.zip binary
+*.xz binary
+*.png binary
+*.webp binary

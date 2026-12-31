@@ -1,0 +1,17 @@
+<resources>
+    <color name="next_background">#0D0E11</color>
+    <color name="next_surface">#1D1F24</color>
+    <color name="next_text">#F6F7FB</color>
+    <color name="next_muted">#E0E4EF</color>
+    <color name="next_accent">#80B4FF</color>
+    <color name="next_blue">#2878FF</color>
+    <color name="next_subtle">#203963</color>
+    <color name="next_track">#575962</color>
+    <color name="next_outline">#38FFFFFF</color>
+    <color name="next_active">#69E1B6</color>
+    <color name="next_active_bg">#17443C</color>
+    <color name="next_bar">#1D1F24</color>
+    <color name="next_link">#AFD0FF</color>
+    <color name="next_tint">#9110141B</color>
+    <bool name="next_light_status">false</bool>
+</resources>

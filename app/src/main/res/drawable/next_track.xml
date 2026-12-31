@@ -1,0 +1,16 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape>
+            <corners android:radius="16dp" />
+            <size android:width="48dp" android:height="28dp" />
+            <solid android:color="@color/next_blue" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <corners android:radius="16dp" />
+            <size android:width="48dp" android:height="28dp" />
+            <solid android:color="@color/next_track" />
+        </shape>
+    </item>
+</selector>

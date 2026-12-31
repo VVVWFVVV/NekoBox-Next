@@ -1,0 +1,65 @@
+<resources>
+    <style name="Theme.SagerNet.Next">
+        <item name="android:windowBackground">@color/next_background</item>
+        <item name="android:colorBackground">@color/next_background</item>
+        <item name="android:statusBarColor">@color/next_background</item>
+        <item name="android:navigationBarColor">@color/next_background</item>
+        <item name="android:windowLightStatusBar">@bool/next_light_status</item>
+        <item name="android:windowLightNavigationBar">@bool/next_light_status</item>
+        <item name="android:textColorPrimary">@color/next_text</item>
+        <item name="android:textColorSecondary">@color/next_muted</item>
+        <item name="colorControlNormal">@color/next_muted</item>
+        <item name="colorPrimary">@color/next_accent</item>
+        <item name="colorPrimaryDark">@color/next_background</item>
+        <item name="colorSecondary">@color/next_blue</item>
+        <item name="colorAccent">@color/next_accent</item>
+        <item name="colorSurface">@color/next_surface</item>
+        <item name="colorOnSurface">@color/next_text</item>
+        <item name="colorMaterial100">@color/next_subtle</item>
+        <item name="colorMaterial300">@color/next_accent</item>
+        <item name="accentOrTextSecondary">@color/next_muted</item>
+        <item name="primaryOrTextPrimary">@color/next_accent</item>
+        <item name="selectedColorPrimary">@color/next_blue</item>
+        <item name="actionBarTheme">@style/NextToolbarOverlay</item>
+        <item name="tabTextColor">@color/next_muted</item>
+        <item name="tabSelectedTextColor">@color/next_accent</item>
+        <item name="tabIndicatorColor">@color/next_accent</item>
+        <item name="tabRippleColor">@color/next_subtle</item>
+        <item name="switchStyle">@style/NextSwitch</item>
+        <item name="android:switchStyle">@style/NextSystemSwitch</item>
+        <item name="materialAlertDialogTheme">@style/NextDialog</item>
+        <item name="alertDialogTheme">@style/NextDialog</item>
+    </style>
+
+    <style name="NextToolbarOverlay" parent="ThemeOverlay.AppCompat">
+        <item name="android:textColorPrimary">@color/next_text</item>
+        <item name="colorControlNormal">@color/next_text</item>
+        <item name="titleTextColor">@color/next_text</item>
+    </style>
+    <style name="NextDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog.SagerNet">
+        <item name="shapeAppearanceOverlay">@style/NextRounded</item>
+        <item name="colorSurface">@color/next_surface</item>
+    </style>
+    <style name="NextRounded">
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="NextTitle" parent="TextAppearance.AppCompat.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/next_text</item>
+    </style>
+    <style name="NextSwitch" parent="Widget.AppCompat.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/next_thumb</item>
+        <item name="track">@drawable/next_track</item>
+        <item name="switchMinWidth">48dp</item>
+        <item name="splitTrack">false</item>
+        <item name="showText">false</item>
+    </style>
+    <style name="NextSystemSwitch" parent="@android:style/Widget.Material.CompoundButton.Switch">
+        <item name="android:thumb">@drawable/next_thumb</item>
+        <item name="android:track">@drawable/next_track</item>
+        <item name="android:showText">false</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:switchMinWidth">48dp</item>
+    </style>
+</resources>

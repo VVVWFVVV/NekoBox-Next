@@ -1,0 +1,6 @@
+<resources>
+    <item name="next_configuration" type="id" />
+    <item name="next_group" type="id" />
+    <item name="next_route" type="id" />
+    <item name="next_settings" type="id" />
+</resources>
