@@ -14,4 +14,12 @@
     <item name="site_result_value" type="id" />
     <item name="site_expand" type="id" />
     <item name="site_scroll" type="id" />
+    <item type="id" name="profile_site" />
+    <item name="action_connection_details" type="id" />
+    <item name="glass_drawer" type="id" />
+    <item name="glass_configuration" type="id" />
+    <item name="glass_group" type="id" />
+    <item name="glass_search" type="id" />
+    <item name="glass_search_back" type="id" />
+    <item name="glass_group_option" type="id" />
 </resources>

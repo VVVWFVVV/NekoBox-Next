@@ -1,6 +1,8 @@
 package io.nekohasekai.sagernet.widget
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.AttributeSet
@@ -17,6 +19,9 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.BaseProgressIndicator
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService
+import io.nekohasekai.sagernet.ui.appearance.NextSurface
+import io.nekohasekai.sagernet.ui.appearance.color
+import io.nekohasekai.sagernet.ui.appearance.px
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import java.util.*
@@ -27,6 +32,30 @@ class ServiceButton @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) :
     FloatingActionButton(context, attrs, defStyleAttr), DynamicAnimation.OnAnimationEndListener {
+
+    private var glass: NextSurface? = null
+    private val wash by lazy { Paint(Paint.ANTI_ALIAS_FLAG) }
+
+    internal fun useGlass() {
+        glass = NextSurface(this, 6)
+        backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+        imageTintList = android.content.res.ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(color(R.color.next_active), color(R.color.next_link))
+        )
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        glass?.let { surface ->
+            surface.setBounds(0, 0, width, height)
+            surface.draw(canvas)
+            val radius = px(6).toFloat()
+            wash.color = color(if (checked) R.color.next_active else R.color.next_accent)
+            wash.alpha = if (isPressed) 78 else if (checked) 44 else 18
+            canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, wash)
+        }
+        super.onDraw(canvas)
+    }
 
     private val callback = object : Animatable2Compat.AnimationCallback() {
         override fun onAnimationEnd(drawable: Drawable) {

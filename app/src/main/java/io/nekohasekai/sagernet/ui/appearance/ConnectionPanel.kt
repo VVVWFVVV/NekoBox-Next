@@ -1,71 +1,92 @@
 package io.nekohasekai.sagernet.ui.appearance
 
-import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.view.Menu
+import android.view.MenuItem
 import android.text.format.Formatter
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewStub
 import android.widget.LinearLayout
-import io.nekohasekai.sagernet.ui.SiteReport
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.BaseService.State
 import io.nekohasekai.sagernet.database.DataStore
 import io.nekohasekai.sagernet.databinding.NextConnectionBinding
 import io.nekohasekai.sagernet.ui.MainActivity
+import io.nekohasekai.sagernet.ui.SiteReport
 
 internal class ConnectionPanel(private val activity: MainActivity, view: View) {
-    private val binding = NextConnectionBinding.bind(view.findViewById<ViewStub>(R.id.connection_stub).inflate())
-    private val compact = view.resources.configuration.screenHeightDp < 500
+    // In glass mode the same live report is available on demand, outside the header.
+    private val glass = activity.appearance.glass
+    private val binding = if (glass) NextConnectionBinding.inflate(activity.layoutInflater)
+        else NextConnectionBinding.bind(view.findViewById<ViewStub>(R.id.connection_stub).inflate())
+    private var detailsAction: MenuItem? = null
+    private var dialog: AlertDialog? = null
 
-    init {
-        binding.root.background = GradientDrawable().apply {
-            cornerRadius = view.px(20).toFloat()
-            setColor(view.color(R.color.next_subtle))
-        }
-        binding.root.updateLayoutParams<android.view.ViewGroup.MarginLayoutParams> {
-            setMargins(view.px(8), 0, view.px(8), view.px(if (compact) 4 else 8))
-        }
-        if (compact) {
-            binding.root.setPaddingRelative(view.px(14), 0, view.px(12), 0)
-            binding.connectionStatus.textSize = 16f
-            binding.connectionSites.updateLayoutParams<LinearLayout.LayoutParams> { topMargin = 0 }
-            if (view.resources.configuration.screenWidthDp >= 540) {
-                binding.connectionDetails.orientation = LinearLayout.HORIZONTAL
-                binding.connectionStatus.updateLayoutParams<LinearLayout.LayoutParams> {
-                    width = LinearLayout.LayoutParams.WRAP_CONTENT
-                }
-                binding.connectionRates.updateLayoutParams<LinearLayout.LayoutParams> {
-                    width = 0
-                    weight = 1f
-                    topMargin = 0
-                    marginStart = view.px(16)
-                }
-                binding.connectionHint.updateLayoutParams<LinearLayout.LayoutParams> {
-                    width = LinearLayout.LayoutParams.WRAP_CONTENT
-                    topMargin = 0
-                    marginStart = view.px(12)
-                }
+    fun attachMenu(menu: Menu) {
+        if (!glass) return
+        detailsAction = menu.findItem(R.id.action_connection_details).apply {
+            isVisible = DataStore.serviceState.connected
+            setOnMenuItemClickListener {
+                if (DataStore.serviceState.connected) showDetails()
+                true
             }
         }
-        binding.connectionSwitch.setOnClickListener {
-            // The service callback owns checked state, including a denied VPN request.
-            binding.connectionSwitch.isChecked = DataStore.serviceState.canStop
-            activity.toggleConnection()
+    }
+
+    private fun showDetails() {
+        if (dialog == null) {
+            dialog = MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.next_connection_details)
+                .setView(binding.root)
+                .setPositiveButton(android.R.string.ok, null)
+                .create()
         }
-        binding.connectionDetails.setOnClickListener {
-            activity.testConnection()
+        dialog?.show()
+    }
+
+    fun dismiss() {
+        dialog?.dismiss()
+    }
+
+    init {
+        val config = view.resources.configuration
+        val compact = config.screenHeightDp < 500
+        binding.root.background = GradientDrawable().apply {
+            cornerRadius = view.px(16).toFloat()
+            setColor(view.color(R.color.next_subtle))
         }
+        if (!glass) binding.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            setMargins(view.px(8), 0, view.px(8), view.px(if (compact) 4 else 8))
+        }
+        // On short, wide screens keep the site list beside the summary, so
+        // the floating controls leave room to reach the last profile.
+        if (!glass && compact && config.screenWidthDp >= 540) {
+            binding.root.orientation = LinearLayout.HORIZONTAL
+            binding.connectionDetails.updateLayoutParams<LinearLayout.LayoutParams> {
+                width = 0
+                weight = 2f
+                marginEnd = view.px(16)
+            }
+            binding.connectionSites.updateLayoutParams<LinearLayout.LayoutParams> {
+                width = 0
+                weight = 3f
+            }
+        }
+        binding.connectionDetails.setOnClickListener { activity.testConnection() }
         update(DataStore.serviceState)
-        speed(0, 0)
         render(activity.siteTests.report.value)
     }
 
     fun update(state: State) = with(binding) {
-        connectionSwitch.isChecked = state.canStop
-        connectionSwitch.isEnabled = state.canStop || state == State.Stopped
-        connectionSwitch.contentDescription = activity.getString(if (state.canStop) R.string.stop else R.string.connect)
+        detailsAction?.isVisible = state.connected
+        if (!state.connected) dismiss()
+        root.isVisible = state.started || state == State.Stopping
+        connectionStatus.isVisible = !glass
         connectionDetails.isClickable = state.connected
         connectionDetails.isFocusable = state.connected
         connectionStatus.setText(when (state) {
@@ -74,25 +95,16 @@ internal class ConnectionPanel(private val activity: MainActivity, view: View) {
             State.Stopping -> R.string.stopping
             else -> R.string.not_connected
         })
-        connectionHint.setText(if (state.connected) R.string.next_test else R.string.next_hint)
-        connectionHint.isVisible = !compact && (state == State.Stopped || state.connected)
+        connectionStatus.setTextColor(root.color(if (state.connected) R.color.next_active else R.color.next_text))
+        connectionHint.isVisible = state.connected
         connectionRates.isVisible = state.connected
-        connectionIcon.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(root.color(if (state.connected) R.color.next_active_bg else R.color.next_subtle))
-        }
-        val color = root.color(if (state.connected) R.color.next_active else R.color.next_accent)
-        connectionIcon.imageTintList = ColorStateList.valueOf(color)
-        connectionStatus.setTextColor(if (state.connected) color else root.color(R.color.next_text))
+        if (state.connected) speed(0, 0) else render(null)
     }
 
     fun render(report: SiteReport?) = with(binding) {
         val connected = report.takeIf { DataStore.serviceState.connected }
         connectionSites.show(connected, root.color(R.color.next_text), true)
-        if (connected != null) {
-            connectionHint.isVisible = !compact || root.resources.configuration.screenWidthDp >= 620
-            connectionHint.text = connected.hint(root.context)
-        }
+        connectionHint.text = connected?.hint(root.context) ?: activity.getString(R.string.next_test)
     }
 
     fun speed(tx: Long, rx: Long) {

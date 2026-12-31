@@ -62,9 +62,11 @@ open class ToolbarFragment : Fragment {
                 }
             }
         }
-        toolbar.setNavigationOnClickListener {
-            (activity as MainActivity).binding.drawerLayout.openDrawer(GravityCompat.START)
-        }
+        toolbar.setNavigationOnClickListener { openDrawer() }
+    }
+
+    protected fun openDrawer() {
+        (activity as MainActivity).binding.drawerLayout.openDrawer(GravityCompat.START)
     }
 
     open fun onKeyDown(ketCode: Int, event: KeyEvent) = false

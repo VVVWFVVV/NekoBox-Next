@@ -12,6 +12,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.bg.proto.SiteBatch
+import io.nekohasekai.sagernet.database.displayLabels
 import io.nekohasekai.sagernet.ui.MainActivity
 import io.nekohasekai.sagernet.ui.SiteReport
 import io.nekohasekai.sagernet.ui.appearance.color
@@ -106,14 +107,12 @@ class SiteResultsView(context: Context, attrs: AttributeSet?) : LinearLayout(con
         val count = report.visibleCount
         while (rows.childCount < count) rows.addView(row())
         if (rows.childCount > count) rows.removeViews(count, rows.childCount - count)
-        val labels = report.sites.map { it.label }
-        val repetitions = labels.groupingBy { it }.eachCount()
+        val labels = report.sites.displayLabels()
         for (i in 0 until count) {
             val line = rows.getChildAt(i) as ViewGroup
-            val label = labels[i].ifEmpty { "#${i + 1}" }
             val ms = report.results.getOrNull(i)
             (line.getChildAt(0) as TextView).apply {
-                text = if ((repetitions[label] ?: 0) > 1) "${i + 1}. $label" else label
+                text = labels[i]
                 setTextColor(normal)
             }
             (line.getChildAt(1) as TextView).apply {

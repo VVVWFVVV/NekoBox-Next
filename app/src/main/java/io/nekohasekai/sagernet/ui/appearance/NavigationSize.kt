@@ -31,6 +31,22 @@ data class NavigationSize(
     }
 }
 
+/** Distances from the bottom edge, in pixels. Round each gap once at the current density. */
+internal class NavigationOffsets(
+    compact: Boolean,
+    systemBottom: Int,
+    barHeight: Int,
+    px: (Int) -> Int
+) {
+    private val gap = px(if (compact) 4 else 10)
+    val buttonSize = px(if (compact) 48 else 56)
+    val barBottom = systemBottom + gap
+    val buttonBottom = barBottom + barHeight + gap
+
+    fun contentBottom(showButton: Boolean) =
+        if (showButton) buttonBottom + buttonSize + gap else buttonBottom
+}
+
 internal object NavigationMotion {
     fun direction(from: Int, to: Int, rtl: Boolean): Int {
         if (from < 0 || to < 0) return 0

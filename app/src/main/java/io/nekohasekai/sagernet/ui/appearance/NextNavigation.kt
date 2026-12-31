@@ -23,6 +23,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.MutableLiveData
@@ -172,8 +173,26 @@ internal class NextNavigation(private val activity: MainActivity) {
 
     init {
         val binding = activity.binding
-        binding.fab.visibility = View.GONE
-        binding.fabProgress.visibility = View.GONE
+        // Detach the classic control from StatsBar. Keep its service animations,
+        // progress indicator, permission handling and accessibility labels.
+        binding.fab.apply {
+            isVisible = false
+            nextFocusDownId = R.id.next_configuration
+            shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+                .setAllCornerSizes(px(6).toFloat()).build()
+            backgroundTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(color(R.color.next_active), color(R.color.next_accent))
+            )
+            imageTintList = ColorStateList.valueOf(color(R.color.next_surface))
+            if (activity.appearance.glass) useGlass()
+            updateLayoutParams<CoordinatorLayout.LayoutParams> {
+                anchorId = View.NO_ID
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            }
+        }
+        binding.fabProgress.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        binding.fabProgress.alpha = 0f
         binding.stats.visibility = View.GONE
         strip.id = R.id.next_bar
         strip.background = NextSurface(strip, 36)
@@ -219,19 +238,24 @@ internal class NextNavigation(private val activity: MainActivity) {
     }
 
     private fun layout() {
-        val gap = row.px(if (compact) 4 else 10)
         val measured = activity.binding.coordinator.width.takeIf { it > 0 }
             ?: row.px(row.resources.configuration.screenWidthDp)
         val available = measured - bars.left - bars.right
         val minimum = destinations.size * row.px(48) + row.paddingLeft + row.paddingRight
         val target = size.widthPx(available, minimum, row.px(420))
         val barHeight = row.px(size.heightDp(compact))
+        val offsets = NavigationOffsets(compact, bars.bottom, barHeight, row::px)
         row.updateLayoutParams<CoordinatorLayout.LayoutParams> {
             width = target
             height = barHeight
-            setMargins(bars.left, 0, bars.right, bars.bottom + gap)
+            setMargins(bars.left, 0, bars.right, offsets.barBottom)
         }
-        val safe = Insets.of(bars.left, bars.top, bars.right, bars.bottom + barHeight + gap * 2)
+        val button = activity.binding.fab
+        button.customSize = offsets.buttonSize
+        button.updateLayoutParams<CoordinatorLayout.LayoutParams> {
+            setMargins(bars.left, 0, bars.right, offsets.buttonBottom)
+        }
+        val safe = Insets.of(bars.left, bars.top, bars.right, offsets.contentBottom(button.isVisible))
         if (safe != contentInsets.value) contentInsets.value = safe
     }
 
@@ -240,6 +264,13 @@ internal class NextNavigation(private val activity: MainActivity) {
     fun direction(from: Int, to: Int) = NavigationMotion.direction(index(from), index(to), strip.rtl)
 
     fun select(destination: Int, animate: Boolean = false) {
+        val showButton = destination == R.id.nav_configuration
+        if (activity.binding.fab.isVisible != showButton) {
+            activity.binding.fab.isVisible = showButton
+            // A delayed progress animation can start while another page is visible.
+            activity.binding.fabProgress.alpha = if (showButton) 1f else 0f
+            layout()
+        }
         strip.select(index(destination), animate)
         items.forEach { (id, view) ->
             view.isSelected = id == destination

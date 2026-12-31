@@ -53,7 +53,7 @@ internal object TestSites {
         return array.toString()
     }
 
-    // The old scalar is authoritative for batch node tests. An old backup or
+    // The old scalar is authoritative for the primary site. An old backup or
     // an inconsistent list must never cause tests against a different site.
     fun read(primary: String, encoded: String?): List<TestSite> {
         val legacy = listOf(TestSite("", primary))

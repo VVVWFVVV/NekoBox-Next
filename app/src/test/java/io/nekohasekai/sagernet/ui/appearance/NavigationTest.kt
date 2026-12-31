@@ -4,6 +4,44 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NavigationTest {
+    @Test fun configurationButtonAndLastCardClearTheBar() {
+        val offsets = NavigationOffsets(false, 48, 100) { it * 2 }
+        assertEquals(68, offsets.barBottom)
+        assertEquals(188, offsets.buttonBottom)
+        assertEquals(112, offsets.buttonSize)
+        assertEquals(320, offsets.contentBottom(true))
+        assertEquals(188, offsets.contentBottom(false))
+    }
+
+    @Test fun landscapeKeepsTheFullTouchTargetAtMaximumHeight() {
+        val offsets = NavigationOffsets(true, 0, NavigationSize(100, 72).heightDp(true)) { it }
+        assertEquals(48, offsets.buttonSize)
+        assertEquals(4, offsets.barBottom)
+        assertEquals(78, offsets.buttonBottom)
+        assertEquals(130, offsets.contentBottom(true))
+        assertEquals(78, offsets.contentBottom(false))
+    }
+
+    @Test fun safeAreaAndSliderChangesMoveButtonAndContentTogether() {
+        for (compact in listOf(false, true)) {
+            for (density in listOf(1f, 1.375f, 2.625f, 3.5f)) {
+                fun px(dp: Int) = Math.round(dp * density)
+                val gap = px(if (compact) 4 else 10)
+                for (bottom in listOf(0, 13, 96)) {
+                    for (height in NavigationSize.HEIGHT) {
+                        val bar = px(NavigationSize(heightDp = height).heightDp(compact))
+                        val offsets = NavigationOffsets(compact, bottom, bar, ::px)
+                        assertEquals(gap, offsets.barBottom - bottom)
+                        assertEquals(gap, offsets.buttonBottom - offsets.barBottom - bar)
+                        assertEquals(gap, offsets.contentBottom(true) - offsets.buttonBottom - offsets.buttonSize)
+                        assertEquals(gap, offsets.contentBottom(false) - offsets.barBottom - bar)
+                        assertTrue(offsets.buttonSize >= px(48))
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun defaultsAndShortScreens() {
         val size = NavigationSize()
         assertEquals(72, size.widthPercent)

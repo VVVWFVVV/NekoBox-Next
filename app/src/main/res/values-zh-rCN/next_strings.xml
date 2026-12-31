@@ -1,5 +1,4 @@
 <resources>
-    <string name="next_hint">选择节点后打开右侧开关</string>
     <string name="interface_style">界面风格</string>
     <string name="style_classic">经典</string>
     <string name="style_miuix">Miuix</string>
@@ -29,7 +28,7 @@
     <string name="next_navigation_hint">宽屏限制最大宽度，短屏自动降低高度。每项尽量保留 48 dp 触控区。</string>
     <string name="sites_title">测速网站</string>
     <string name="sites_summary">%1$d 个网站 · 首站 %2$s</string>
-    <string name="sites_help">首页最多同时测 4 站，批量测节点只用首站。编辑后点「保存」生效。</string>
+    <string name="sites_help">批测全部网站，最多并发 4 站。按首站延迟排序。点「保存」生效。</string>
     <string name="site_add">添加网站</string>
     <string name="site_edit">编辑网站</string>
     <string name="site_primary">首站</string>
@@ -50,4 +49,8 @@
     <string name="site_collapse">收起  ▴</string>
     <string name="site_progress">测试中  %1$d/%2$d</string>
     <string name="site_complete">%1$d/%2$d 可用 · 点此重测</string>
+    <string name="profile_batch_status">批测 · %1$s</string>
+    <string name="next_connection_details">速率与连接测试</string>
+    <string name="next_more">更多选项</string>
+    <string name="next_select_group">选择分组，当前为%1$s</string>
 </resources>

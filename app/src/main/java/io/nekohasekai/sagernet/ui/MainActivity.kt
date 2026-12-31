@@ -401,10 +401,10 @@ class MainActivity : ThemedActivity(),
     ) {
         val previous = DataStore.serviceState
         DataStore.serviceState = state
+        binding.fab.changeState(state, previous, animate)
         if (appearance.modern) {
             panel?.update(state)
         } else {
-            binding.fab.changeState(state, previous, animate)
             binding.stats.changeState(state)
         }
         if (!initial) refreshSites()
@@ -417,12 +417,11 @@ class MainActivity : ThemedActivity(),
 
     override fun snackbarInternal(text: CharSequence): Snackbar {
         return Snackbar.make(binding.coordinator, text, Snackbar.LENGTH_LONG).apply {
-            if (appearance.modern) {
-                anchorView = bottomNavigation?.row
-            } else if (binding.fab.isShown) {
+            if (binding.fab.isShown) {
                 anchorView = binding.fab
+            } else if (appearance.modern) {
+                anchorView = bottomNavigation?.row
             }
-            // TODO
         }
     }
 

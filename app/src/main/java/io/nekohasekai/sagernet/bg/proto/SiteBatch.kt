@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
 
 /** The service applies the native deadline across both GETs. Also bound the
  * number of blocking Binder calls across cancelled and newly started batches. */
@@ -23,8 +24,35 @@ internal object SiteBatch {
         concurrent: Int,
         probe: (Int) -> Int,
         publish: (Int, Int) -> Unit
+    ) = run(count, Semaphore(concurrent.coerceIn(1, MAX_PARALLEL)), probe, publish)
+
+    suspend fun ordered(count: Int, permits: Semaphore, probe: (Int) -> Int): List<Int> {
+        val values = IntArray(count) { FAILED }
+        run(count, permits, probe) { index, result -> values[index] = result }
+        return values.toList()
+    }
+
+    // Go errors may include the URL. Never store or display them as test results.
+    fun measure(request: () -> Int): Int {
+        val start = System.nanoTime()
+        return try {
+            request().takeIf { it >= 0 } ?: FAILED
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val reason = e.message.orEmpty().substringAfterLast("\": ")
+            if (TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) >= TIMEOUT_MS ||
+                reason.contains("deadline exceeded", true) || reason.contains("timeout", true)
+            ) TIMED_OUT else FAILED
+        }
+    }
+
+    private suspend fun run(
+        count: Int,
+        permits: Semaphore,
+        probe: (Int) -> Int,
+        publish: (Int, Int) -> Unit
     ) = coroutineScope {
-        val permits = Semaphore(concurrent.coerceIn(1, MAX_PARALLEL))
         repeat(count) { index ->
             launch {
                 permits.withPermit {

@@ -9,14 +9,20 @@ import io.nekohasekai.sagernet.R
 import io.nekohasekai.sagernet.aidl.ISagerNetService
 import io.nekohasekai.sagernet.bg.proto.SiteBatch
 import io.nekohasekai.sagernet.database.DataStore
+import io.nekohasekai.sagernet.database.ProfileManager
+import io.nekohasekai.sagernet.database.ProfileSiteCache
+import io.nekohasekai.sagernet.database.ProfileSites
 import io.nekohasekai.sagernet.database.TestSite
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal data class SiteReport(
     val sites: List<TestSite>,
     val results: List<Int?> = emptyList(),
-    val expanded: Boolean = false
+    val expanded: Boolean = false,
+    val profileId: Long = 0L
 ) {
     val running get() = results.any { it == null }
     val visibleCount get() = if (expanded) sites.size else minOf(3, sites.size)
@@ -45,7 +51,12 @@ internal class SiteTestModel : ViewModel() {
         job = null
         service = current
         profileId = profile
-        currentReport.value = if (current == null) null else SiteReport(sites)
+        currentReport.value = if (current == null) null else SiteReport(sites, profileId = profile)
+    }
+
+    fun clearResults(ids: Collection<Long>) {
+        val value = report.value ?: return
+        if (value.profileId in ids && !value.running) currentReport.value = value.copy(results = emptyList())
     }
 
     fun toggle() {
@@ -57,18 +68,24 @@ internal class SiteTestModel : ViewModel() {
         val current = service ?: return
         val profile = profileId
         val value = report.value ?: return
-        if (value.running) return
+        if (value.running || DataStore.runningTest) return
         currentReport.value = value.copy(results = List(value.sites.size) { null })
         job = viewModelScope.launch {
+            val columns = ProfileSites(value.sites)
+            val key = withContext(Dispatchers.IO) { ProfileManager.getProfile(profile)?.let(columns::key) }
             SiteBatch.run(value.sites.size, DataStore.connectionTestConcurrent, { index ->
                 current.testSite(index, profile)
             }) { index, result ->
                 // This callback always executes on Main after a cancellation check.
                 val latest = report.value ?: return@run
                 if (latest.sites !== value.sites || DataStore.selectedProxy != profile) return@run
-                currentReport.value = latest.copy(results = latest.results.toMutableList().apply {
+                val next = latest.copy(results = latest.results.toMutableList().apply {
                     this[index] = result
                 })
+                if (!next.running && key != null && DataStore.testSites() == value.sites) {
+                    ProfileSiteCache.save(mapOf(profile to columns.encode(key, next.results.requireNoNulls())))
+                }
+                currentReport.value = next
             }
         }
     }

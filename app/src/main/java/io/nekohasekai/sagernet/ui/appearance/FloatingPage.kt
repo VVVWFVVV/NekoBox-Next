@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import androidx.core.graphics.Insets
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.nekohasekai.sagernet.R
 
@@ -22,6 +23,9 @@ import io.nekohasekai.sagernet.R
 internal class FloatingPage(val content: View) : FrameLayout(content.context) {
     private val header = content.parent as LinearLayout
     private val gap = px(if (resources.configuration.screenHeightDp < 500) 4 else 10)
+    private val separateButtons = content.id == R.id.group_pager &&
+        context.hostActivity()?.appearance?.glass == true
+    private val side = px(if (separateButtons) 8 else 12)
     private val lists = mutableMapOf<RecyclerView, Int>()
     private var safe = Insets.NONE
     private val statusWash = Paint()
@@ -41,8 +45,10 @@ internal class FloatingPage(val content: View) : FrameLayout(content.context) {
         (header.parent as? ViewGroup)?.removeView(header)
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         header.id = R.id.next_header
-        header.background = NextSurface(header, 26)
-        header.elevation = px(6).toFloat()
+        if (!separateButtons) {
+            header.background = NextSurface(header, 26)
+            header.elevation = px(6).toFloat()
+        }
         // Empty space in the floating header must never activate a row behind it.
         header.isClickable = true
         header.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -58,7 +64,7 @@ internal class FloatingPage(val content: View) : FrameLayout(content.context) {
         }
         safe = insets
         header.updateLayoutParams<LayoutParams> {
-            setMargins(safe.left + px(12), safe.top + gap, safe.right + px(12), 0)
+            setMargins(safe.left + side, safe.top + gap, safe.right + side, 0)
         }
     }
 
@@ -80,8 +86,13 @@ internal class FloatingPage(val content: View) : FrameLayout(content.context) {
     }
 
     private fun pad(list: RecyclerView, horizontal: Int) {
+        val top = safe.top + header.measuredHeight + gap * 2
+        // Follow both expansion and collapse at the top without resetting a scrolled list.
+        val pinFirst = list.id == R.id.configuration_list && top != list.paddingTop &&
+            list.childCount > 0 && !list.canScrollVertically(-1)
         list.updatePadding(left = safe.left + horizontal, right = safe.right + horizontal,
-            top = safe.top + header.measuredHeight + gap * 2, bottom = safe.bottom)
+            top = top, bottom = safe.bottom)
+        if (pinFirst) (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(0, 0)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

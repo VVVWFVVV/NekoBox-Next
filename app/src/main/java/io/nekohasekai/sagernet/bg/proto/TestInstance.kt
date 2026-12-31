@@ -1,43 +1,31 @@
 package io.nekohasekai.sagernet.bg.proto
 
-import io.nekohasekai.sagernet.BuildConfig
 import io.nekohasekai.sagernet.bg.GuardedProcessPool
 import io.nekohasekai.sagernet.database.ProxyEntity
 import io.nekohasekai.sagernet.fmt.buildConfig
-import io.nekohasekai.sagernet.ktx.Logs
-import io.nekohasekai.sagernet.ktx.runOnDefaultDispatcher
-import io.nekohasekai.sagernet.ktx.tryResume
-import io.nekohasekai.sagernet.ktx.tryResumeWithException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import libcore.Libcore
 import moe.matsuri.nb4a.net.LocalResolverImpl
-import kotlin.coroutines.suspendCoroutine
+import java.io.IOException
 
-class TestInstance(profile: ProxyEntity, val link: String, private val timeout: Int) :
-    BoxInstance(profile) {
+/** All probes for a node share its box. The caller joins them before close. */
+internal class TestInstance(profile: ProxyEntity) : BoxInstance(profile) {
+    @Volatile private var pluginFailure: IOException? = null
 
-    suspend fun doTest(): Int {
-        return suspendCoroutine { c ->
-            processes = GuardedProcessPool {
-                Logs.w(it)
-                c.tryResumeWithException(it)
-            }
-            runOnDefaultDispatcher {
-                use {
-                    try {
-                        init()
-                        launch()
-                        if (processes.processCount > 0) {
-                            // wait for plugin start
-                            delay(500)
-                        }
-                        c.tryResume(Libcore.urlTest(box, link, timeout))
-                    } catch (e: Exception) {
-                        c.tryResumeWithException(e)
-                    }
-                }
-            }
-        }
+    suspend fun startTest() {
+        processes = GuardedProcessPool { pluginFailure = it }
+        init()
+        currentCoroutineContext().ensureActive()
+        launch()
+        if (processes.processCount > 0) delay(500)
+        pluginFailure?.let { throw it }
+    }
+
+    fun probe(url: String): Int {
+        pluginFailure?.let { throw it }
+        return SiteBatch.measure { Libcore.urlTest(box, url, SiteBatch.TIMEOUT_MS) }
     }
 
     override fun buildConfig() {
@@ -45,9 +33,6 @@ class TestInstance(profile: ProxyEntity, val link: String, private val timeout: 
     }
 
     override suspend fun loadConfig() {
-        // don't call destroyAllJsi here
-        if (BuildConfig.DEBUG) Logs.d(config.config)
         box = Libcore.newSingBoxInstance(config.config, LocalResolverImpl)
     }
-
 }

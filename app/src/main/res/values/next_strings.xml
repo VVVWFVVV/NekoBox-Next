@@ -1,5 +1,4 @@
 <resources>
-    <string name="next_hint">Select a profile and turn on the switch</string>
     <string name="interface_style">Interface style</string>
     <string name="style_classic">Classic</string>
     <string name="style_miuix">Miuix</string>
@@ -29,7 +28,7 @@
     <string name="next_navigation_hint">On wide screens the bar stays within reach. Short screens use a compact height.</string>
     <string name="sites_title">Test sites</string>
     <string name="sites_summary">Sites: %1$d · First: %2$s</string>
-    <string name="sites_help">Home checks up to 4 sites at once. Batch profile tests use the first site only. Tap Save to apply edits.</string>
+    <string name="sites_help">URL Test checks all sites, up to 4 at a time. The first site determines delay sorting. Tap Save to apply.</string>
     <string name="site_add">Add site</string>
     <string name="site_edit">Edit site</string>
     <string name="site_primary">First site</string>
@@ -50,4 +49,8 @@
     <string name="site_collapse">Collapse  ▴</string>
     <string name="site_progress">Testing  %1$d/%2$d</string>
     <string name="site_complete">%1$d/%2$d available · Tap to retest</string>
+    <string name="profile_batch_status">Batch · %1$s</string>
+    <string name="next_connection_details">Speed and connection tests</string>
+    <string name="next_more">More options</string>
+    <string name="next_select_group">Select group: %1$s</string>
 </resources>

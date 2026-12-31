@@ -150,17 +150,8 @@ class BaseService {
                 (proxy.config.selectorGroupId < 0 && proxy.profile.id != profileId)
             ) return SiteBatch.FAILED
             val site = DataStore.testSites().getOrNull(index) ?: return SiteBatch.FAILED
-            val start = SystemClock.elapsedRealtime()
-            return try {
-                val rtt = Libcore.urlTest(proxy.box, site.url, SiteBatch.TIMEOUT_MS)
-                if (session.proxy === proxy && session.state.connected) rtt else SiteBatch.FAILED
-            } catch (e: Exception) {
-                // Go errors can contain the entire URL. Only send a status code to the UI.
-                val message = e.message.orEmpty()
-                if (SystemClock.elapsedRealtime() - start >= SiteBatch.TIMEOUT_MS ||
-                    message.contains("deadline exceeded", true) || message.contains("timeout", true)
-                ) SiteBatch.TIMED_OUT else SiteBatch.FAILED
-            }
+            val rtt = SiteBatch.measure { Libcore.urlTest(proxy.box, site.url, SiteBatch.TIMEOUT_MS) }
+            return if (session.proxy === proxy && session.state.connected) rtt else SiteBatch.FAILED
         }
 
         fun stateChanged(s: State, msg: String?) = launch {

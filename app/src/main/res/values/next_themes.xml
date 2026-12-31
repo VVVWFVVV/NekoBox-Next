@@ -62,4 +62,12 @@
         <item name="android:splitTrack">false</item>
         <item name="android:switchMinWidth">48dp</item>
     </style>
+    <style name="NextPopupTheme" parent="">
+        <item name="popupMenuStyle">@style/NextPopupStyle</item>
+        <item name="listPopupWindowStyle">@style/NextPopupStyle</item>
+    </style>
+    <style name="NextPopupStyle" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupEnterTransition">@null</item>
+        <item name="android:popupExitTransition">@null</item>
+    </style>
 </resources>
