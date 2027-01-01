@@ -542,6 +542,9 @@ data class ProxyEntity(
         @Query("UPDATE proxy_entities SET status = :status, ping = :ping, error = :error WHERE id = :id")
         fun updateTestResult(id: Long, status: Int, ping: Int, error: String?)
 
+        @Query("UPDATE proxy_entities SET tx = 0, rx = 0 WHERE id = :id")
+        fun clearTraffic(id: Long)
+
         @Update
         fun updateProxy(proxy: ProxyEntity): Int
 

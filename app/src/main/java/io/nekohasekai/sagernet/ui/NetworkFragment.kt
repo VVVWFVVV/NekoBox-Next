@@ -15,6 +15,8 @@ class NetworkFragment : NamedFragment(R.layout.layout_network) {
         super.onViewCreated(view, savedInstanceState)
 
         val binding = LayoutNetworkBinding.bind(view)
+        val diagnostics=NetworkDiagnostics(this)
+        binding.diagnostics.setOnClickListener { diagnostics.open() }
         binding.stunTest.setOnClickListener {
             startActivity(Intent(requireContext(), StunActivity::class.java))
         }

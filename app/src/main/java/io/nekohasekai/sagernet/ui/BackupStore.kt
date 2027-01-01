@@ -169,12 +169,19 @@ internal object BackupStore {
                 SagerDatabase.rulesDao.insert(rules)
             }
         }
+        if (groups != null) {
+            ProfileSiteCache.invalidateBindings()
+            ProfileSiteCache.unbind()
+        }
         if (settings != null) {
             try {
                 PublicDatabase.instance.runInTransaction {
-                    PublicDatabase.kvPairDao.reset()
-                    PublicDatabase.kvPairDao.insert(settings)
+                    val dao = PublicDatabase.kvPairDao
+                    val restored = settingsForRestore(settings, if (profile) emptyList() else dao.all(), profile)
+                    dao.reset()
+                    dao.insert(restored)
                 }
+                if (!profile) ProfileSiteCache.unbind()
             } catch (e: Exception) {
                 if (profile || rule) throw PartialRestore()
                 throw e

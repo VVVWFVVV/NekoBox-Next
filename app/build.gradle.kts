@@ -27,6 +27,9 @@ android {
         viewBinding = true
         aidl = true
     }
+    defaultConfig {
+        testInstrumentationRunner = "io.nekohasekai.sagernet.ui.NextReviewRunner"
+    }
     namespace = "io.nekohasekai.sagernet"
     packaging {
         jniLibs {

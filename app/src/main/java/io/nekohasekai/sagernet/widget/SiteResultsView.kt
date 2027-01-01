@@ -119,6 +119,7 @@ class SiteResultsView(context: Context, attrs: AttributeSet?) : LinearLayout(con
                 text = when {
                     report.results.isEmpty() -> context.getString(R.string.site_ready)
                     ms == null -> context.getString(R.string.connection_test_testing)
+                    ms == SiteBatch.ABORTED -> "已中断"
                     ms == SiteBatch.TIMED_OUT -> context.getString(R.string.connection_test_timeout)
                     ms < 0 -> context.getString(R.string.site_unavailable)
                     else -> context.getString(R.string.site_latency, ms)

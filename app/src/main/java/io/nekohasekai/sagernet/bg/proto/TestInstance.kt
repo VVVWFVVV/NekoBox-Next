@@ -23,6 +23,8 @@ internal class TestInstance(profile: ProxyEntity) : BoxInstance(profile) {
         pluginFailure?.let { throw it }
     }
 
+    fun checkPlugin() { pluginFailure?.let { throw it } }
+
     fun probe(url: String): Int {
         pluginFailure?.let { throw it }
         return SiteBatch.measure { Libcore.urlTest(box, url, SiteBatch.TIMEOUT_MS) }

@@ -32,3 +32,7 @@ NekoBox Next 是 VVVWFVVV 于 2026 年 12 月 31 日整理发布的独立维护�
 This product includes GeoLite2 data created by MaxMind, available from [https://www.maxmind.com](https://www.maxmind.com/).
 
 GeoLite2 数据及内容版权归 MaxMind, Inc. 所有。请参阅 [GeoLite2 使用条款](https://www.maxmind.com/en/geolite2/eula)及[署名与相同方式共享 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。GeoSite 的社区数据见 [V2Ray 的 MIT 声明](docs/licenses/domain-list-community.txt)。[sing-geoip](docs/licenses/sing-geoip.txt) 与 [sing-geosite](docs/licenses/sing-geosite.txt) 的程序许可适用于各自的转换器，数据来源和相应条款另列如上。
+
+## 对应源码与许可核对
+
+`1.4.10` 的 GPLv3 全文、原始版权声明、第三方许可索引及 Release 完整源码包的目录、锁定提交和校验方法汇总于 [docs/SOURCE.md](docs/SOURCE.md)。完整源码包保留上述核心、绑定层、第三方材料的来源和声明，以供核对与重建；第三方条款继续分别适用。

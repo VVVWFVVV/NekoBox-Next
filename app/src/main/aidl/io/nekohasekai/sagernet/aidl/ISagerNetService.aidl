@@ -9,5 +9,6 @@ interface ISagerNetService {
   void registerCallback(in ISagerNetServiceCallback cb, int id);
   oneway void unregisterCallback(in ISagerNetServiceCallback cb);
 
-  int testSite(int index, long profileId);
+  int testSite(int index, long profileId, String target);
+  String diagnosticSession(long profileId);
 }

@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit
 internal object SiteBatch {
     const val MAX_PARALLEL = 4
     const val TIMEOUT_MS = 3000
+    const val ABORTED = -3
     const val FAILED = -1
     const val TIMED_OUT = -2
     private val io = Dispatchers.IO.limitedParallelism(MAX_PARALLEL)

@@ -172,6 +172,15 @@
 
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/site_explanation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:textAppearance="?android:attr/textAppearanceSmall" />
+
             <io.nekohasekai.sagernet.widget.ProfileSitesView
                 android:id="@+id/profile_sites"
                 android:layout_width="match_parent"

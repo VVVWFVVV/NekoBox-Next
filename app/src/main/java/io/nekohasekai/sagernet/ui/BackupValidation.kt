@@ -1,6 +1,17 @@
 package io.nekohasekai.sagernet.ui
 
+import io.nekohasekai.sagernet.Key
+import io.nekohasekai.sagernet.database.preference.KeyValuePair
 import org.json.JSONObject
+
+// 只有同时恢复节点时，备份里的 ID 才有确定的含义。缺省值也必须保留缺省状态。
+private val selectionKeys = setOf(Key.PROFILE_ID, Key.PROFILE_GROUP, Key.PROFILE_CURRENT)
+
+internal fun settingsForRestore(
+    incoming: List<KeyValuePair>, local: List<KeyValuePair>, restoringProfiles: Boolean
+): List<KeyValuePair> = if (restoringProfiles) incoming else
+    incoming.filterNot { it.key in selectionKeys } + local.filter { it.key in selectionKeys }
+
 
 internal data class BackupPreview(
     val groups: Int?,

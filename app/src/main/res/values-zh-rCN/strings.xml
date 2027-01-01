@@ -412,14 +412,14 @@
     <string name="backup">备份</string>
     <string name="backup_groups_and_configurations">分组和配置</string>
     <string name="backup_import">导入</string>
-    <string name="backup_summary">请将路由规则与分组和配置一起备份，否则自定义出站可能丢失。</string>
+    <string name="backup_summary">请将路由规则与分组和配置一起备份，否则自定义出站可能丢失。设置包含自定义筛选词和网站引用。</string>
     <string name="backup_settings">设置</string>
     <string name="backup_not_file">请选择 .json 备份文件。当前文件为 %s。</string>
     <string name="backup_rules">路由规则</string>
     <string name="nat_result_hint">NAT 测试结果</string>
     <string name="nat_stun_server_hint">Stun 服务器</string>
     <string name="invalid_backup_file">无效的备份文件</string>
-    <string name="backup_import_summary">只覆盖 NekoBox Next 中勾选的类别。勾选空项会清空对应数据。原版应用不受影响。</string>
+    <string name="backup_import_summary">只覆盖 NekoBox Next 中勾选的类别。勾选空项会清空对应数据。恢复设置但不恢复配置时保留本机选择，组偏好和限定分组的视图需手动重绑。原版应用不受影响。</string>
     <string name="backup_preview_profiles">%1$d 个分组 · %2$d 个节点</string>
     <string name="backup_preview_rules">%1$d 条路由规则</string>
     <string name="backup_preview_settings">%1$d 项设置</string>

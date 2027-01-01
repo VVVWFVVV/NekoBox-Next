@@ -9,6 +9,30 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
+        app:cardElevation="2dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="按目标核对默认出站、内核 DNS 和规则路径。仅点按开始后执行。"
+                android:textAppearance="?attr/textAppearanceBody2" />
+            <Button
+                android:id="@+id/diagnostics"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="网络诊断" />
+        </LinearLayout>
+    </io.nekohasekai.sagernet.ui.appearance.NextCard>
+
+    <io.nekohasekai.sagernet.ui.appearance.NextCard
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
         android:clickable="true"
         android:focusable="true"
         app:cardElevation="2dp">

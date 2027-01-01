@@ -204,7 +204,16 @@ class SagerNet : Application(),
         fun stopService() =
             application.sendBroadcast(Intent(Action.CLOSE).setPackage(application.packageName))
 
-        var underlyingNetwork: Network? = null
+        internal data class SiteNetwork(val network: Network?, val epoch: String)
+        @Volatile internal var siteNetwork = SiteNetwork(null, io.nekohasekai.sagernet.database.newBatch())
+            private set
+        var underlyingNetwork: Network?
+            get() = siteNetwork.network
+            @Synchronized set(value) {
+                if (value != siteNetwork.network) {
+                    siteNetwork = SiteNetwork(value, io.nekohasekai.sagernet.database.newBatch())
+                }
+            }
 
         var appVersionNameForDisplay = {
             var n = BuildConfig.VERSION_NAME

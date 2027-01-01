@@ -29,6 +29,7 @@ class ProfileSitesView(context: Context, attrs: AttributeSet?) : ViewGroup(conte
     private val cellWidth = maxOf(px(66), TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_SP, 63f, resources.displayMetrics
     ).roundToInt())
+    private var running = false
     private var columns = 1
     private var labels: List<String> = emptyList()
     private var results: List<Int?> = emptyList()
@@ -46,18 +47,18 @@ class ProfileSitesView(context: Context, attrs: AttributeSet?) : ViewGroup(conte
         }
     }
 
-    internal fun show(names: List<String>, values: List<Int?>) {
-        if (names == labels && values == results) return
+    internal fun show(names: List<String>, values: List<Int?>, pending: Boolean = false) {
+        if (names == labels && values == results && pending == running) return
         val single = names.size == 1
         while (childCount < names.size) addView(cell())
         if (childCount > names.size) removeViews(names.size, childCount - names.size)
         for (i in names.indices) {
             val ms = values.getOrNull(i)
-            if (names.size == labels.size && names[i] == labels.getOrNull(i) &&
+            if (running == pending && names.size == labels.size && names[i] == labels.getOrNull(i) &&
                 values.isEmpty() == results.isEmpty() &&
                 ms == results.getOrNull(i)) continue
             val value = when {
-                values.isEmpty() -> "—"
+                values.isEmpty() || (ms==null && !pending) -> "—"
                 ms == null -> "…"
                 ms == SiteBatch.TIMED_OUT -> context.getString(R.string.connection_test_timeout)
                 ms < 0 -> context.getString(R.string.site_unavailable)
@@ -78,10 +79,11 @@ class ProfileSitesView(context: Context, attrs: AttributeSet?) : ViewGroup(conte
                     setSpan(ForegroundColorSpan(tint), offset, length, SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 contentDescription = if (ms == null) names[i] + " " + context.getString(
-                    if (values.isEmpty()) R.string.site_ready else R.string.connection_test_testing
+                    if (!pending) R.string.site_ready else R.string.connection_test_testing
                 ) else null
             }
         }
+        running = pending
         labels = names
         results = values
     }

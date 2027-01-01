@@ -1,45 +1,47 @@
 package io.nekohasekai.sagernet.bg.proto
 
-import io.nekohasekai.sagernet.R
-import io.nekohasekai.sagernet.database.ProfileSites
-import io.nekohasekai.sagernet.database.ProxyEntity
-import io.nekohasekai.sagernet.ktx.app
-import io.nekohasekai.sagernet.ktx.readableMessage
-import io.nekohasekai.sagernet.plugin.PluginManager
-import kotlinx.coroutines.CancellationException
+import io.nekohasekai.sagernet.database.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.ConcurrentHashMap
 
-/** Share one limit across the entire group, not one limit per node. */
+/** 同一次预览中的所有节点共用许可。实例或插件异常不产生站点结论。 */
 internal class UrlTest(val columns: ProfileSites, concurrent: Int) {
     val parallelism = concurrent.coerceIn(1, SiteBatch.MAX_PARALLEL)
     private val permits = Semaphore(parallelism)
+    private val batch = newBatch()
 
-    suspend fun doTest(profile: ProxyEntity): String {
-        val key = columns.key(profile)
-        var pluginError: String? = null
-        val results = try {
-            TestInstance(profile).use { instance ->
-                instance.startTest()
-                SiteBatch.ordered(columns.sites.size, permits) { index ->
-                    instance.probe(columns.sites[index].url)
+    suspend fun doTest(plan: NodePlan, scalar: Boolean, progress: () -> Unit): Boolean {
+        val job = currentCoroutineContext().job
+        val (node, live) = SiteStore.live(plan.id, SiteSource.GROUP, plan.selected) ?: return false
+        if (live != plan || plan.targets != columns.targets) return false
+        job.ensureActive()
+        val results = ConcurrentHashMap<String, Pair<Int, Long>>()
+        TestInstance(node).use { instance ->
+            job.ensureActive()
+            instance.startTest()
+            coroutineScope {
+                for (index in columns.targets.indices) {
+                    val key = columns.targets[index]
+                    if (key !in plan.selected) continue
+                    launch(Dispatchers.IO) {
+                        permits.withPermit {
+                            ensureActive()
+                            check(SiteStore.live(plan.id, SiteSource.GROUP, plan.selected)?.second == plan)
+                            ensureActive()
+                            val ms = instance.probe(columns.sites[index].url)
+                            ensureActive()
+                            check(SiteStore.live(plan.id, SiteSource.GROUP, plan.selected)?.second == plan)
+                            results[key] = ms to System.currentTimeMillis()
+                            progress()
+                        }
+                    }
                 }
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (e is PluginManager.PluginNotFoundException) pluginError = e.readableMessage
-            List(columns.sites.size) { SiteBatch.FAILED }
+            instance.checkPlugin()
         }
-
-        // The original single status drives sorting and "delete unavailable".
-        val first = results.first()
-        profile.ping = first.coerceAtLeast(0)
-        profile.status = if (first >= 0) 1 else 2
-        profile.error = when (first) {
-            SiteBatch.TIMED_OUT -> app.getString(R.string.connection_test_timeout)
-            SiteBatch.FAILED -> pluginError ?: app.getString(R.string.site_unavailable)
-            else -> null
-        }
-        return columns.encode(key, results)
+        job.ensureActive()
+        return SiteStore.commit(plan, results, batch, scalar) { job.isActive }
     }
 }

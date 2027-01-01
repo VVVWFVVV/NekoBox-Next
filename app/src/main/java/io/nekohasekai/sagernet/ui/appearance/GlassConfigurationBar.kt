@@ -110,15 +110,17 @@ internal class GlassConfigurationBar(
         add.setOnClickListener { addPopup.show() }
         group.setOnClickListener { showGroups() }
         bindGroupSwipe()
-        magnifier.setOnClickListener {
-            actions.forEach { it.isVisible = false }
-            close.isEnabled = true
-            back.isVisible = true
-            search.isVisible = true
-            search.onActionViewExpanded()
-        }
-        search.setOnQueryTextFocusChangeListener { _, focused -> if (!focused) closeSearch() }
+        magnifier.setOnClickListener { openSearch() }
         render(emptyList(), -1)
+    }
+
+    fun openSearch() {
+        if (close.isEnabled) return
+        actions.forEach { it.isVisible = false }
+        close.isEnabled = true
+        back.isVisible = true
+        search.isVisible = true
+        search.onActionViewExpanded()
     }
 
     @SuppressLint("ClickableViewAccessibility")

@@ -100,15 +100,20 @@ object GroupManager {
     }
 
     suspend fun deleteGroup(groupId: Long) {
-        SagerDatabase.groupDao.deleteById(groupId)
-        SagerDatabase.proxyDao.deleteByGroup(groupId)
+        SagerDatabase.instance.runInTransaction {
+            if (SagerDatabase.groupDao.deleteById(groupId) != 0) ProfileSiteCache.retireGroup(groupId)
+            SagerDatabase.proxyDao.deleteByGroup(groupId)
+        }
         iterator { groupRemoved(groupId) }
         SubscriptionUpdater.reconfigureUpdater()
     }
 
     suspend fun deleteGroup(group: List<ProxyGroup>) {
-        SagerDatabase.groupDao.deleteGroup(group)
-        SagerDatabase.proxyDao.deleteByGroup(group.map { it.id }.toLongArray())
+        SagerDatabase.instance.runInTransaction {
+            SagerDatabase.groupDao.deleteGroup(group)
+            SagerDatabase.proxyDao.deleteByGroup(group.map { it.id }.toLongArray())
+            group.forEach { ProfileSiteCache.retireGroup(it.id) }
+        }
         for (proxyGroup in group) iterator { groupRemoved(proxyGroup.id) }
         SubscriptionUpdater.reconfigureUpdater()
     }

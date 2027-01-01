@@ -97,8 +97,9 @@ class MainActivity : ThemedActivity(),
             }
         }
         onBackPressedDispatcher.addCallback {
-            if (supportFragmentManager.findFragmentById(R.id.fragment_holder) is ConfigurationFragment) {
-                moveTaskToBack(true)
+            val config = supportFragmentManager.findFragmentById(R.id.fragment_holder) as? ConfigurationFragment
+            if (config != null) {
+                if (!config.exitLocation() && !config.exitSearch()) moveTaskToBack(true)
             } else {
                 displayFragmentWithId(R.id.nav_configuration)
             }
@@ -400,7 +401,8 @@ class MainActivity : ThemedActivity(),
         initial: Boolean = false,
     ) {
         val previous = DataStore.serviceState
-        DataStore.serviceState = state
+        // 旋转时新 Activity 的占位状态不能使保留的真实会话失效。
+        if (!initial) DataStore.serviceState = state
         binding.fab.changeState(state, previous, animate)
         if (appearance.modern) {
             panel?.update(state)

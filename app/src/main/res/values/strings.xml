@@ -486,11 +486,11 @@
     <string name="backup_rules">Routing rules</string>
     <string name="backup_settings">Settings</string>
     <string name="backup_summary">If the routing settings are not backed up with configurations,
-        then custom outbounds will be lost.</string>
+        then custom outbounds will be lost. Settings include custom filters and saved site references.</string>
     <string name="backup_not_file">Select a .json backup file. You selected %s.</string>
     <string name="invalid_backup_file">Invalid backup file</string>
     <string name="backup_import">Import</string>
-    <string name="backup_import_summary">Only checked sections in NekoBox Next will be replaced. Selecting an empty section clears its current data. The original app is unaffected.</string>
+    <string name="backup_import_summary">Only checked sections in NekoBox Next will be replaced. Selecting an empty section clears its current data. Restoring settings without configurations keeps the local selection. Rebind group preferences and restricted views manually. The original app is unaffected.</string>
     <string name="backup_preview_profiles">Groups %1$d · Profiles %2$d</string>
     <string name="backup_preview_rules">Routing rules %1$d</string>
     <string name="backup_preview_settings">Settings %1$d</string>

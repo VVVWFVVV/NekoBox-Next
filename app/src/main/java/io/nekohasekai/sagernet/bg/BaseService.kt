@@ -23,6 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import libcore.Libcore
 import io.nekohasekai.sagernet.bg.proto.SiteBatch
+import io.nekohasekai.sagernet.database.identity
 import moe.matsuri.nb4a.utils.Util
 import java.net.UnknownHostException
 
@@ -142,16 +143,34 @@ class BaseService {
         // The caller can select a saved site, never an arbitrary URL. Keep the
         // running box strongly referenced so a concurrent stop cannot fall
         // through to Libcore's null-box (direct) route.
-        override fun testSite(index: Int, profileId: Long): Int {
-            val session = data ?: return SiteBatch.FAILED
-            val proxy = session.proxy ?: return SiteBatch.FAILED
-            if (!session.state.connected || !proxy.isInitialized() ||
-                DataStore.selectedProxy != profileId ||
-                (proxy.config.selectorGroupId < 0 && proxy.profile.id != profileId)
-            ) return SiteBatch.FAILED
-            val site = DataStore.testSites().getOrNull(index) ?: return SiteBatch.FAILED
+        override fun diagnosticSession(profileId: Long): String {
+            val session = data ?: return ""
+            val proxy = session.proxy ?: return ""
+            if (!session.state.connected || !proxy.isInitialized() || DataStore.selectedProxy != profileId ||
+                (proxy.config.selectorGroupId < 0 && proxy.profile.id != profileId) ||
+                (proxy.config.selectorGroupId >= 0 && profileId !in proxy.config.profileTagMap)) return ""
+            val config = runCatching { org.json.JSONObject(proxy.config.config) }.getOrNull()
+            val api = config?.optJSONObject("experimental")?.optJSONObject("clash_api")
+            val dns = api?.optString("external_controller") == "127.0.0.1:9090" &&
+                api.optString("secret").isEmpty()
+            val inbounds = config?.optJSONArray("inbounds")
+            val mixed = (0 until (inbounds?.length() ?: 0)).any {
+                val item = inbounds?.optJSONObject(it)
+                item?.optString("type") == "mixed" && item.optString("listen") in listOf("127.0.0.1","0.0.0.0") &&
+                    item.optInt("listen_port") == DataStore.mixedPort
+            }
+            return "${System.identityHashCode(proxy)}:$dns:${if (mixed) DataStore.mixedPort else 0}"
+        }
+
+        override fun testSite(index: Int, profileId: Long, target: String): Int {
+            val session = data ?: return SiteBatch.ABORTED
+            val proxy = session.proxy ?: return SiteBatch.ABORTED
+            val stamp = diagnosticSession(profileId)
+            if (stamp.isEmpty() || session.proxy !== proxy) return SiteBatch.ABORTED
+            val site = DataStore.testSites().getOrNull(index) ?: return SiteBatch.ABORTED
+            if (site.identity != target) return SiteBatch.ABORTED
             val rtt = SiteBatch.measure { Libcore.urlTest(proxy.box, site.url, SiteBatch.TIMEOUT_MS) }
-            return if (session.proxy === proxy && session.state.connected) rtt else SiteBatch.FAILED
+            return if (session.proxy === proxy && stamp == diagnosticSession(profileId)) rtt else SiteBatch.ABORTED
         }
 
         fun stateChanged(s: State, msg: String?) = launch {
